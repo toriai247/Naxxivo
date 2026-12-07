@@ -230,6 +230,29 @@ export const CORE_FEATURES: FeatureSpec[] = [
     ],
   },
   {
+    id: 'live-video-wallpapers',
+    category: 'Wallpapers',
+    categoryBn: 'ওয়ালপেপার',
+    tag: 'H.264 + Auto Tint',
+    titleEn: 'Live Video Keyboard Wallpapers & Custom Key Styling',
+    titleBn: 'লাইভ ভিডিও কিবোর্ড ওয়ালপেপার ও কাস্টম কী স্টাইলিং',
+    summaryEn:
+      'Stream or cache lightweight 1–2 MB muted looping MP4 backgrounds across Anime, Neon, AMOLED, Nature & Minimal packs with auto-matched glass key tints and opacity.',
+    summaryBn:
+      'অ্যানিমে, নিয়ন, অ্যামোলেড, প্রকৃতি ও মিনিমাল ক্যাটাগরির ১–২ MB হালকা লুপিং MP4 ভিডিও ওয়ালপেপার—সাথে অটো-ম্যাচড গ্লাস কী কালার ও অপাসিটি।',
+    bulletsEn: [
+      'Auto-matched accentColor, keyTintColor, keyTextColor & dim opacity',
+      'Byte-range H.264 MP4 streaming + fast WebP thumbnails via /wallpapers.json',
+      'Supports glass_neon, amoled_outline, frosted_soft & minimal_matte styles',
+    ],
+    bulletsBn: [
+      'অটো-ম্যাচড অ্যাকসেন্ট কালার, কী টিন্ট ও গ্লাস অপাসিটি সিঙ্কিং',
+      '/wallpapers.json থেকে দ্রুত WebP থাম্বনেইল ও H.264 MP4 স্ট্রিমিং',
+      'glass_neon, amoled_outline, frosted_soft ও minimal_matte কী স্টাইল সাপোর্ট',
+    ],
+    linkTo: '/wallpapers',
+  },
+  {
     id: 'secret-aes-vault',
     category: 'Security',
     categoryBn: 'সিকিউরিটি',
@@ -306,15 +329,17 @@ export const CHANGELOG_RELEASES = [
     titleEn: 'EMO Jarvis Barge-In Voice, Anime Stickers & Vercel Hub',
     titleBn: 'EMO Jarvis Barge-In ভয়েস, অ্যানিমে স্টিকার ও Vercel হাব',
     highlightsEn: [
+      'Added Live Video Keyboard Wallpapers & Custom Key Styling synced via /wallpapers.json with muted 1–2 MB H.264 MP4 loops and automatic glass key tinting.',
       'Upgraded EMO Jarvis AI with continuous hands-free voice, synchronized VAD teardown (zero mic flicker), real-time barge-in interruption, and verified Android app task execution with an honest Accessibility guide button.',
-      'Added segmented Emoji | Stickers tabs inside EmojiPanelView with 32+ on-device 512px die-cut stickers + remote Anime EMO sticker pack support (/stickers.json).',
+      'Added segmented Emoji | Stickers tabs inside EmojiPanelView with 32+ on-device 512px die-cut stickers + remote Anime & Banglish EMO sticker packs (/stickers.json).',
       'Moved Emoji category strip to the top bar (ABC | Categories | ⌫) and enabled continuous Most-Recently-Used (MRU) ordering.',
       'Built-in TikTok HD No-Watermark video & photo slideshow downloader with keyboard banner, Copypad live % cards, and Gallery saving.',
       'Migrated the live portal & /feed.json hub to ultra-fast Vercel CDN hosting.',
     ],
     highlightsBn: [
+      '/wallpapers.json থেকে সিঙ্ক করা লাইভ ভিডিও কিবোর্ড ওয়ালপেপার ও অটো গ্লাস কী-থিম স্টাইলিং (১–২ MB হালকা MP4 লুপ) যুক্ত হয়েছে।',
       'বিরতিহীন ভয়েস ও রিয়েল Barge-In সহ আপগ্রেডেড EMO Jarvis AI, মাইক ফ্লিকার ফিক্স এবং আসল টাস্ক ভেরিফিকেশন।',
-      'Emoji প্যানেলের ভেতরেই Emoji | Stickers ট্যাব—৩২+ অফলাইন ও রিমোট অ্যানিমে স্টিকার সাপোর্ট।',
+      'Emoji প্যানেলের ভেতরেই Emoji | Stickers ট্যাব—৩২+ অফলাইন ও রিমোট অ্যানিমে-বাংলিশ স্টিকার সাপোর্ট।',
       'দ্রুত থাম্ব নেভিগেশনের জন্য Emoji ক্যাটাগরি টপ বারে আনা হয়েছে এবং Recent MRU আপডেট হয়েছে।',
       'কিবোর্ড থেকেই ওয়াটারমার্ক ছাড়া TikTok HD ভিডিও ও ছবি সেভ করার ব্যবস্থা।',
       'আরো দ্রুত সিঙ্কিংয়ের জন্য সাইট ও /feed.json এখন Vercel হোস্টিংয়ে স্থানান্তরিত।',

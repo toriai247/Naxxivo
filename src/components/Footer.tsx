@@ -4,9 +4,18 @@ import {Link} from 'react-router-dom';
 import {usePortal} from '../context/PortalContext';
 
 export function Footer() {
-  const {t, feed, feedStatus, stickersManifest, stickersStatus, refreshFeeds} = usePortal();
+  const {
+    t,
+    feed,
+    feedStatus,
+    stickersManifest,
+    stickersStatus,
+    wallpapersManifest,
+    wallpapersStatus,
+    refreshFeeds,
+  } = usePortal();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [inspectTarget, setInspectTarget] = useState<'feed' | 'stickers' | null>(null);
+  const [inspectTarget, setInspectTarget] = useState<'feed' | 'stickers' | 'wallpapers' | null>(null);
 
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
@@ -25,11 +34,14 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
             <div>
               <h2 className="font-display text-base font-bold text-white">
-                {t('Live App Sync Endpoints (/feed.json & /stickers.json)', 'লাইভ অ্যাপ সিঙ্ক এন্ডপয়েন্ট (/feed.json ও /stickers.json)')}
+                {t(
+                  'Live App Sync Endpoints (/feed.json, /stickers.json & /wallpapers.json)',
+                  'লাইভ অ্যাপ সিঙ্ক এন্ডপয়েন্ট (/feed.json, /stickers.json ও /wallpapers.json)'
+                )}
               </h2>
               <p className="mt-1 text-xs text-slate-400">
                 {t(
-                  'Fetched automatically by EMO Keys Android (WebFeedRepository.kt & EmoStickerRepository) with CORS enabled on Vercel.',
+                  'Fetched automatically by EMO Keys Android with CORS and byte-range streaming enabled on Vercel.',
                   'EMO Keys অ্যান্ড্রয়েড অ্যাপ স্বয়ংক্রিয়ভাবে Vercel থেকে সিঙ্ক করে।'
                 )}
               </p>
@@ -44,7 +56,7 @@ export function Footer() {
             </button>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {/* /feed.json */}
             <div className="rounded-lg border border-slate-800/90 bg-[#0B0F19] p-4">
               <div className="flex items-center justify-between gap-2">
@@ -142,11 +154,65 @@ export function Footer() {
                 </a>
               </div>
             </div>
+            {/* /wallpapers.json */}
+            <div className="rounded-lg border border-slate-800/90 bg-[#0B0F19] p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono-num text-xs font-semibold text-[#22E58A]">/wallpapers.json</span>
+                <span
+                  className={`font-mono-num text-xs font-semibold ${
+                    wallpapersStatus?.ok ? 'text-[#22E58A]' : 'text-amber-400'
+                  }`}
+                >
+                  {wallpapersStatus?.ok
+                    ? `HTTP ${wallpapersStatus.status} · ${wallpapersStatus.latencyMs}ms · v${wallpapersManifest?.schemaVersion ?? 1}`
+                    : t('Checking...', 'যাচাই হচ্ছে...')}
+                </span>
+              </div>
+              <p className="mt-1.5 text-xs text-slate-400">
+                {t(
+                  `${wallpapersManifest?.wallpapers.length ?? 0} HD video loops · Auto key tint presets`,
+                  `${wallpapersManifest?.wallpapers.length ?? 0}টি HD ভিডিও লুপ · অটো কী-থিম প্রিসেট`
+                )}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleCopy('wallpapers', `${origin}/wallpapers.json`)}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500 cursor-pointer"
+                >
+                  {copiedKey === 'wallpapers' ? <Check className="h-3.5 w-3.5 text-[#22E58A]" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedKey === 'wallpapers' ? t('Copied', 'কপি হয়েছে') : t('Copy URL', 'URL কপি')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInspectTarget(inspectTarget === 'wallpapers' ? null : 'wallpapers')}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-[#22E58A]/60 cursor-pointer"
+                >
+                  {inspectTarget === 'wallpapers' ? t('Hide JSON', 'লুকান') : t('Inspect JSON', 'JSON দেখুন')}
+                </button>
+                <a
+                  href="/wallpapers.json"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#36D1FF] hover:underline"
+                >
+                  {t('Open raw', 'ওপেন')} <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            </div>
           </div>
 
           {inspectTarget && (
             <pre className="mt-4 max-h-72 overflow-auto rounded-lg border border-slate-800 bg-[#070A11] p-4 font-mono-num text-xs text-slate-300">
-              {JSON.stringify(inspectTarget === 'feed' ? feed : stickersManifest, null, 2)}
+              {JSON.stringify(
+                inspectTarget === 'feed'
+                  ? feed
+                  : inspectTarget === 'stickers'
+                    ? stickersManifest
+                    : wallpapersManifest,
+                null,
+                2
+              )}
             </pre>
           )}
         </div>
@@ -166,6 +232,7 @@ export function Footer() {
             <Link to="/features" className="hover:text-[#36D1FF]">{t('Features', 'ফিচার')}</Link>
             <Link to="/update" className="hover:text-[#36D1FF]">{t('Updates', 'আপডেট')}</Link>
             <Link to="/stickers" className="hover:text-[#36D1FF]">{t('Stickers', 'স্টিকার')}</Link>
+            <Link to="/wallpapers" className="hover:text-[#36D1FF]">{t('Wallpapers', 'ওয়ালপেপার')}</Link>
             <Link to="/jarvis" className="hover:text-[#36D1FF]">{t('Jarvis AI', 'জার্ভিস AI')}</Link>
             <Link to="/vs" className="hover:text-[#36D1FF]">{t('Compare', 'তুলনা')}</Link>
             <Link to="/how-to-use" className="hover:text-[#36D1FF]">{t('How to Use', 'ব্যবহারবিধি')}</Link>

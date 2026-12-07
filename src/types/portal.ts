@@ -73,3 +73,30 @@ export interface EmoCharacterTheme {
   traitBn: string;
   favoriteProp: string;
 }
+
+export interface WallpaperItem {
+  id: string;
+  title: string;
+  titleBn: string;
+  category: 'anime' | 'neon' | 'amoled' | 'nature' | 'minimal' | string;
+  videoUrl: string;
+  thumbnailUrl: string;
+  durationSec: number;
+  fileSizeKb: number;
+  accentColor: string;
+  secondaryColor: string;
+  keyTintColor: string;
+  keyTextColor: string;
+  recommendedKeyStyle: string;
+  recommendedKeyOpacity: number;
+  recommendedDimOpacity: number;
+  isNew?: boolean;
+}
+
+export interface WallpapersManifest {
+  schemaVersion: number;
+  updatedAt: string;
+  baseUrl: string;
+  categories: string[];
+  wallpapers: WallpaperItem[];
+}

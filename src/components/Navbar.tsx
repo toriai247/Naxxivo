@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   {to: '/features', en: 'Features', bn: 'ফিচার'},
   {to: '/update', en: 'Updates', bn: 'আপডেট'},
   {to: '/stickers', en: 'Stickers', bn: 'স্টিকার'},
+  {to: '/wallpapers', en: 'Wallpapers', bn: 'ওয়ালপেপার'},
   {to: '/jarvis', en: 'Jarvis AI', bn: 'জার্ভিস AI'},
   {to: '/vs', en: 'Compare', bn: 'তুলনা'},
   {to: '/how-to-use', en: 'How to Use', bn: 'ব্যবহারবিধি'},

@@ -12,6 +12,7 @@ import {OthersPage} from './pages/OthersPage';
 import {StickersPage} from './pages/StickersPage';
 import {UpdatePage} from './pages/UpdatePage';
 import {VsPage} from './pages/VsPage';
+import {WallpapersPage} from './pages/WallpapersPage';
 
 function ScrollToTop() {
   const {pathname, hash} = useLocation();
@@ -42,6 +43,7 @@ export default function App() {
               <Route path="/update" element={<UpdatePage />} />
               <Route path="/news" element={<NewsPage />} />
               <Route path="/stickers" element={<StickersPage />} />
+              <Route path="/wallpapers" element={<WallpapersPage />} />
               <Route path="/jarvis" element={<JarvisPage />} />
               <Route path="/vs" element={<VsPage />} />
               <Route path="/how-to-use" element={<HowToUsePage />} />

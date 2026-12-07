@@ -25,11 +25,27 @@
         { "key": "Cache-Control", "value": "public, max-age=86400" },
         { "key": "Access-Control-Allow-Origin", "value": "*" }
       ]
+    },
+    {
+      "source": "/wallpapers.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=300" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/wallpapers/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Accept-Ranges", "value": "bytes" }
+      ]
     }
   ],
   "rewrites": [
     {
-      "source": "/((?!feed\\.json|stickers\\.json|stickers/|assets/|favicon\\.ico).*)",
+      "source": "/((?!feed\\.json|stickers\\.json|wallpapers\\.json|stickers/|wallpapers/|assets/|favicon\\.ico).*)",
       "destination": "/index.html"
     }
   ]

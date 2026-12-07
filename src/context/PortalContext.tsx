@@ -1,5 +1,5 @@
 import React, {createContext, useCallback, useContext, useEffect, useState} from 'react';
-import type {FeedData, Lang, StickersManifest} from '../types/portal';
+import type {FeedData, Lang, StickersManifest, WallpapersManifest} from '../types/portal';
 
 interface EndpointCheck {
   ok: boolean;
@@ -21,6 +21,10 @@ interface PortalContextValue {
   stickersLoading: boolean;
   stickersError: string | null;
   stickersStatus: EndpointCheck | null;
+  wallpapersManifest: WallpapersManifest | null;
+  wallpapersLoading: boolean;
+  wallpapersError: string | null;
+  wallpapersStatus: EndpointCheck | null;
   activeThemeId: string;
   setActiveThemeId: (id: string) => void;
   refreshFeeds: () => Promise<void>;
@@ -29,8 +33,9 @@ interface PortalContextValue {
 const PortalContext = createContext<PortalContextValue | undefined>(undefined);
 
 const LANG_KEY = 'emo_keys_lang_v1';
-const FEED_CACHE_KEY = 'emo_keys_feed_cache_v36';
-const STICKERS_CACHE_KEY = 'emo_keys_stickers_cache_v1';
+const FEED_CACHE_KEY = 'emo_keys_feed_cache_v37';
+const STICKERS_CACHE_KEY = 'emo_keys_stickers_cache_v2';
+const WALLPAPERS_CACHE_KEY = 'emo_keys_wallpapers_cache_v1';
 
 export function PortalProvider({children}: {children: React.ReactNode}) {
   const [lang, setLangState] = useState<Lang>(() => {
@@ -50,6 +55,11 @@ export function PortalProvider({children}: {children: React.ReactNode}) {
   const [stickersLoading, setStickersLoading] = useState(true);
   const [stickersError, setStickersError] = useState<string | null>(null);
   const [stickersStatus, setStickersStatus] = useState<EndpointCheck | null>(null);
+
+  const [wallpapersManifest, setWallpapersManifest] = useState<WallpapersManifest | null>(null);
+  const [wallpapersLoading, setWallpapersLoading] = useState(true);
+  const [wallpapersError, setWallpapersError] = useState<string | null>(null);
+  const [wallpapersStatus, setWallpapersStatus] = useState<EndpointCheck | null>(null);
 
   const [activeThemeId, setActiveThemeId] = useState('emo_purple');
 
@@ -78,6 +88,7 @@ export function PortalProvider({children}: {children: React.ReactNode}) {
   const refreshFeeds = useCallback(async () => {
     setFeedLoading(true);
     setStickersLoading(true);
+    setWallpapersLoading(true);
 
     const fetchFeed = async () => {
       const start = performance.now();
@@ -167,7 +178,51 @@ export function PortalProvider({children}: {children: React.ReactNode}) {
       }
     };
 
-    await Promise.all([fetchFeed(), fetchStickers()]);
+    const fetchWallpapers = async () => {
+      const start = performance.now();
+      try {
+        const res = await fetch('/wallpapers.json', {cache: 'no-cache'});
+        const latencyMs = Math.round(performance.now() - start);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as WallpapersManifest;
+        setWallpapersManifest(data);
+        setWallpapersError(null);
+        setWallpapersStatus({
+          ok: true,
+          status: res.status,
+          latencyMs,
+          checkedAt: new Date().toLocaleTimeString(),
+        });
+        try {
+          localStorage.setItem(WALLPAPERS_CACHE_KEY, JSON.stringify(data));
+        } catch {
+          // Ignore quota errors
+        }
+      } catch (err) {
+        const latencyMs = Math.round(performance.now() - start);
+        setWallpapersStatus({
+          ok: false,
+          status: 0,
+          latencyMs,
+          checkedAt: new Date().toLocaleTimeString(),
+        });
+        try {
+          const cached = localStorage.getItem(WALLPAPERS_CACHE_KEY);
+          if (cached) {
+            setWallpapersManifest(JSON.parse(cached) as WallpapersManifest);
+            setWallpapersError('Offline cache active');
+            return;
+          }
+        } catch {
+          // Ignore
+        }
+        setWallpapersError(err instanceof Error ? err.message : 'Failed to load /wallpapers.json');
+      } finally {
+        setWallpapersLoading(false);
+      }
+    };
+
+    await Promise.all([fetchFeed(), fetchStickers(), fetchWallpapers()]);
   }, []);
 
   useEffect(() => {
@@ -193,6 +248,10 @@ export function PortalProvider({children}: {children: React.ReactNode}) {
         stickersLoading,
         stickersError,
         stickersStatus,
+        wallpapersManifest,
+        wallpapersLoading,
+        wallpapersError,
+        wallpapersStatus,
         activeThemeId,
         setActiveThemeId,
         refreshFeeds,

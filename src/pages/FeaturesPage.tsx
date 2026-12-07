@@ -27,8 +27,8 @@ export function FeaturesPage() {
         </h1>
         <p className="mt-3 max-w-3xl text-base text-slate-300">
           {t(
-            'Avro Phonetic & Probhat Bangla typing, EMO Jarvis Barge-In voice AI, 512px Anime & EMO stickers, TikTok HD saver, 9 living companion themes, Secret AES Vault, and AFK Auto-Chat.',
-            'অভ্র ফনেটিক ও প্রভাত বাংলা, EMO Jarvis ভয়েস AI, ৫১২px অ্যানিমে ও ইমো স্টিকার, TikTok HD সেভার, ৯টি লাইভ থিম এবং সিক্রেট AES ভল্ট।'
+            'Avro Phonetic & Probhat Bangla typing, Live Video Keyboard Wallpapers with auto key tinting, EMO Jarvis Barge-In voice AI, 512px Anime & EMO stickers, TikTok HD saver, 9 living companion themes, Secret AES Vault, and AFK Auto-Chat.',
+            'অভ্র ফনেটিক ও প্রভাত বাংলা, অটো কী-থিমসহ লাইভ ভিডিও ওয়ালপেপার, EMO Jarvis ভয়েস AI, ৫১২px অ্যানিমে ও ইমো স্টিকার, TikTok HD সেভার, ৯টি লাইভ থিম এবং সিক্রেট AES ভল্ট।'
           )}
         </p>
       </header>

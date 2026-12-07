@@ -13,7 +13,7 @@ export function UpdatePage() {
         <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#36D1FF]">
           <Sparkles className="h-4 w-4" />
           <span className="font-mono-num">
-            {t(`Feed Revision ${feed?.feedRevision ?? 36}`, `ফিড রিভিশন ${feed?.feedRevision ?? 36}`)}
+            {t(`Feed Revision ${feed?.feedRevision ?? 38}`, `ফিড রিভিশন ${feed?.feedRevision ?? 38}`)}
           </span>
         </div>
         <h1 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold text-white">
@@ -21,8 +21,8 @@ export function UpdatePage() {
         </h1>
         <p className="mt-3 max-w-2xl text-base text-slate-300">
           {t(
-            'Track v3.5 Build 35+, the EMO Jarvis Barge-In Voice upgrade, Anime Stickers, TikTok HD Saver, and live /feed.json updates.',
-            'v3.5 Build 35+, EMO Jarvis ভয়েস আপগ্রেড, অ্যানিমে স্টিকার, TikTok HD সেভার ও লাইভ /feed.json আপডেটসমূহ।'
+            'Track v3.5 Build 35+, Live Video Keyboard Wallpapers, the EMO Jarvis Barge-In Voice upgrade, Anime Stickers, TikTok HD Saver, and live /feed.json updates.',
+            'v3.5 Build 35+, লাইভ ভিডিও কিবোর্ড ওয়ালপেপার, EMO Jarvis ভয়েস আপগ্রেড, অ্যানিমে স্টিকার, TikTok HD সেভার ও লাইভ /feed.json আপডেটসমূহ।'
           )}
         </p>
       </header>
@@ -100,6 +100,12 @@ export function UpdatePage() {
           className="rounded-xl bg-[#36D1FF] px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-[#62dcff]"
         >
           {t('See Jarvis Voice Upgrade →', 'জার্ভিস ভয়েস আপগ্রেড দেখুন →')}
+        </Link>
+        <Link
+          to="/wallpapers"
+          className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:border-[#22E58A]"
+        >
+          {t('Explore Live Wallpapers →', 'লাইভ ওয়ালপেপার দেখুন →')}
         </Link>
         <Link
           to="/stickers"

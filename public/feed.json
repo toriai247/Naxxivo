@@ -1,20 +1,46 @@
 {
   "siteName": "EMO Keys Hub",
-  "feedRevision": 37,
-  "updatedAt": "2026-12-07T14:30:00Z",
+  "feedRevision": 39,
+  "updatedAt": "2026-12-07T20:15:00Z",
   "latestBanner": {
-    "id": "emo_v35_jarvis_stickers",
+    "id": "emo_v35_live_video_wallpapers",
     "category": "update",
-    "badge": "v3.5",
-    "title": "EMO Jarvis Barge-In Voice + Emo Stickers + TikTok HD Saver",
-    "titleBn": "EMO Jarvis লাইভ ভয়েস, ইমো স্টিকার ও TikTok HD সেভার আপডেট!",
-    "subtitle": "Smooth continuous voice without mic flicker, verified app tasks, and 30 free remote Banglish EMO stickers across 4 packs.",
-    "subtitleBn": "বিরতিহীন ভয়েস চ্যাট, আসল অ্যাপ অটোমেশন ও ৪টি প্যাকে ৩০টি ফ্রি বাংলা-বাংলিশ ইমো স্টিকার।",
-    "ctaLabel": "See What's New",
-    "ctaLabelBn": "নতুন আপডেট দেখুন",
-    "url": "/update"
+    "badge": "v3.5+",
+    "title": "Live Video Keyboard Wallpapers + Custom Key Styling",
+    "titleBn": "লাইভ ভিডিও কিবোর্ড ওয়ালপেপার ও অটো কাস্টম কী স্টাইলিং!",
+    "subtitle": "Sync 11 compressed HD looping MP4 keyboard backgrounds from /wallpapers.json with auto-matched glass key tints and accent glow.",
+    "subtitleBn": "/wallpapers.json থেকে ১১টি হালকা HD ভিডিও লুপ সিঙ্ক করুন—সাথে অটো কী-থিম কালার ও গ্লাস অপাসিটি।",
+    "ctaLabel": "Explore Live Wallpapers",
+    "ctaLabelBn": "লাইভ ওয়ালপেপার দেখুন",
+    "url": "/wallpapers"
   },
   "items": [
+    {
+      "id": "upd_live_video_wallpapers",
+      "revision": 39,
+      "category": "update",
+      "versionTag": "NEW",
+      "isPinned": true,
+      "publishedAt": "2026-12-07",
+      "url": "/wallpapers",
+      "title": "Live Video Keyboard Wallpapers & Custom Key Styling (11 Loops)",
+      "titleBn": "লাইভ ভিডিও কিবোর্ড ওয়ালপেপার ও কাস্টম কী স্টাইলিং (১১টি লুপ)",
+      "summary": "Browse and sync 11 muted H.264 looping keyboard wallpapers including Six Eyes Ice Glow, Purple & Red Heart Eyes, Crimson & Cobalt Gaze, Manga Halo Violet, and Furina Kinetic Vibe via /wallpapers.json.",
+      "summaryBn": "Six Eyes Ice Glow, Purple & Red Heart Eyes, Crimson & Cobalt Gaze, Manga Halo Violet সহ ১১টি হালকা HD ভিডিও ওয়ালপেপার এখন /wallpapers.json-এ।"
+    },
+    {
+      "id": "feat_live_video_wallpapers",
+      "revision": 38,
+      "category": "feature",
+      "versionTag": "HD LOOP",
+      "isPinned": true,
+      "publishedAt": "2026-12-07",
+      "url": "/wallpapers",
+      "title": "Live Video Keyboard Wallpapers with Auto Key Theme Sync",
+      "titleBn": "অটো কী-থিম সিঙ্কসহ লাইভ ভিডিও কিবোর্ড ওয়ালপেপার",
+      "summary": "Every looping MP4 wallpaper pairs with calibrated accentColor, keyTintColor, keyTextColor, and opacity presets so keys stay razor-sharp over live motion.",
+      "summaryBn": "প্রতিটি ভিডিও লুপের সাথে ক্যালিব্রেটেড অ্যাকসেন্ট কালার, কী টিন্ট ও গ্লাস অপাসিটি প্রিসেট থাকায় টাইপিং থাকে একদম স্পষ্ট।"
+    },
     {
       "id": "feat_emo_stickers_pack2",
       "revision": 37,
