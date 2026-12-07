@@ -1,0 +1,75 @@
+export type Lang = 'en' | 'bn';
+
+export interface FeedBanner {
+  id: string;
+  category: string;
+  badge?: string;
+  title: string;
+  titleBn?: string;
+  subtitle: string;
+  subtitleBn?: string;
+  ctaLabel: string;
+  ctaLabelBn?: string;
+  url: string;
+}
+
+export interface FeedItem {
+  id: string;
+  revision: number;
+  category: 'update' | 'feature' | 'news' | 'other' | string;
+  versionTag?: string;
+  isPinned?: boolean;
+  publishedAt: string;
+  url: string;
+  title: string;
+  titleBn?: string;
+  summary: string;
+  summaryBn?: string;
+}
+
+export interface FeedData {
+  siteName: string;
+  feedRevision: number;
+  updatedAt: string;
+  latestBanner?: FeedBanner;
+  items: FeedItem[];
+}
+
+export interface StickerItem {
+  id: string;
+  captionText: string;
+  titleBn: string;
+  badgeEmoji: string;
+  fallbackText: string;
+  imageUrl: string;
+  webpUrl: string;
+  format: string;
+  sizePx: number;
+  transparent: boolean;
+  character?: string;
+}
+
+export interface StickerPack {
+  packId: string;
+  titleEn: string;
+  titleBn: string;
+  icon: string;
+  stickers: StickerItem[];
+}
+
+export interface StickersManifest {
+  packVersion: number;
+  packs: StickerPack[];
+}
+
+export interface EmoCharacterTheme {
+  id: string;
+  name: string;
+  nameBn: string;
+  primary: string;
+  accent: string;
+  particle: string;
+  traitEn: string;
+  traitBn: string;
+  favoriteProp: string;
+}

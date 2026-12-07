@@ -1,0 +1,6 @@
+{
+  "name": "BanglaKeys Hub",
+  "description": "Ultra-lightweight static portal and /feed.json database for BanglaKeys & EMO Keys Android keyboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
