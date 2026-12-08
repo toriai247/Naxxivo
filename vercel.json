@@ -45,8 +45,16 @@
   ],
   "rewrites": [
     {
+      "source": "/wallpapers",
+      "destination": "/index"
+    },
+    {
+      "source": "/stickers",
+      "destination": "/index"
+    },
+    {
       "source": "/((?!feed\\.json|stickers\\.json|wallpapers\\.json|stickers/|wallpapers/|assets/|favicon\\.ico).*)",
-      "destination": "/index.html"
+      "destination": "/index"
     }
   ]
 }
