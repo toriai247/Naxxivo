@@ -1,11 +1,68 @@
-import {ArrowRight, Cpu, Download, Film, Keyboard, Lock, Mic, ShieldCheck, Smile, Sparkles} from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Cpu,
+  Download,
+  Film,
+  Keyboard,
+  Lock,
+  Mic,
+  ShieldCheck,
+  Smile,
+  Smartphone,
+  Sparkles,
+} from 'lucide-react';
+import {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {VirtualPhoneKeyboard} from '../components/VirtualPhoneKeyboard';
 import {usePortal} from '../context/PortalContext';
 
+interface ApkReleaseInfo {
+  fileName: string;
+  downloadName: string;
+  version: string;
+  sizeLabel: string;
+  minAndroid: string;
+}
+
+const DEFAULT_APK: ApkReleaseInfo = {
+  fileName: 'emo-keys_naxxivo.online.apk',
+  downloadName: 'Emo-Keys_naxxivo.online.apk',
+  version: 'v3.5+',
+  sizeLabel: '13.4 MB',
+  minAndroid: 'Android 8.0+',
+};
+
 export function HomePage() {
   const {t, feed, feedLoading} = usePortal();
   const banner = feed?.latestBanner;
+  const [apkInfo, setApkInfo] = useState<ApkReleaseInfo>(DEFAULT_APK);
+  const [apkStarted, setApkStarted] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/apk/release.json', {cache: 'no-cache'})
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: Partial<ApkReleaseInfo> | null) => {
+        if (!active || !data?.fileName) return;
+        setApkInfo({
+          fileName: data.fileName,
+          downloadName: data.downloadName || data.fileName,
+          version: data.version || DEFAULT_APK.version,
+          sizeLabel: data.sizeLabel || DEFAULT_APK.sizeLabel,
+          minAndroid: data.minAndroid || DEFAULT_APK.minAndroid,
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleApkClick = () => {
+    setApkStarted(true);
+    window.setTimeout(() => setApkStarted(false), 3000);
+  };
 
   const highlights = [
     {
@@ -88,26 +145,56 @@ export function HomePage() {
                     )}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  to="/try"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#6D28D9] dark:bg-[#36D1FF] dark:text-slate-950 dark:hover:bg-[#62dcff] transition-colors whitespace-nowrap"
-                >
-                  {t('Full Keyboard Playground', 'ফুল কিবোর্ড প্লেগ্রাউন্ড')}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  to="/wallpapers"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-purple-200 bg-white/90 px-5 py-2.5 text-sm font-semibold text-[#3B1E78] hover:border-[#7C3AED] hover:text-[#6D28D9] dark:border-purple-800/70 dark:bg-[#17122B] dark:text-white dark:hover:border-[#36D1FF] dark:hover:text-[#36D1FF] transition-colors whitespace-nowrap"
-                >
-                  {t('Live Video Wallpapers', 'লাইভ ভিডিও ওয়ালপেপার')}
-                </Link>
-                <Link
-                  to="/stickers"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#524670] hover:text-[#1A1033] dark:text-slate-300 dark:hover:text-white transition-colors whitespace-nowrap"
-                >
-                  {t('Anime Sticker Studio', 'স্টিকার স্টুডিও')}
-                </Link>
+              {/* Primary Animated APK Download CTA + Navigation Buttons */}
+              <div className="space-y-3 pt-1">
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    href={`/apk/${apkInfo.fileName}`}
+                    download={apkInfo.downloadName}
+                    onClick={handleApkClick}
+                    className="emo-apk-btn group inline-flex min-h-[50px] items-center gap-3 rounded-2xl bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#4F46E5] px-5 py-2.5 text-sm font-bold text-white shadow-[0_14px_28px_-10px_rgba(124,58,237,0.55)] hover:shadow-[0_18px_32px_-8px_rgba(124,58,237,0.68)] dark:from-[#36D1FF] dark:via-[#60A5FA] dark:to-[#7C5CFF] dark:text-slate-950 dark:shadow-[0_14px_28px_-10px_rgba(54,209,255,0.45)] whitespace-nowrap"
+                  >
+                    <span className="emo-apk-sheen" aria-hidden="true" />
+                    <span className="relative flex h-8 w-8 items-center justify-center rounded-xl bg-white/18 dark:bg-slate-950/15">
+                      {apkStarted ? (
+                        <Check className="h-4 w-4 text-emerald-200 dark:text-slate-950" />
+                      ) : (
+                        <Download className="emo-apk-arrow h-4 w-4" />
+                      )}
+                    </span>
+                    <span className="relative flex flex-col items-start leading-tight">
+                      <span>
+                        {apkStarted
+                          ? t('Downloading APK…', 'APK ডাউনলোড হচ্ছে…')
+                          : t('Download EMO Keys APK', 'EMO Keys APK ডাউনলোড')}
+                      </span>
+                      <span className="font-mono-num text-[11px] font-medium opacity-85">
+                        {apkInfo.version} · {apkInfo.sizeLabel} · {apkInfo.minAndroid}
+                      </span>
+                    </span>
+                  </a>
+
+                  <Link
+                    to="/try"
+                    className="inline-flex min-h-[50px] items-center gap-2 rounded-2xl border border-purple-200 bg-white/95 px-5 py-2.5 text-sm font-bold text-[#3B1E78] hover:border-[#7C3AED] hover:text-[#6D28D9] dark:border-purple-800/70 dark:bg-[#17122B] dark:text-white dark:hover:border-[#36D1FF] dark:hover:text-[#36D1FF] transition-colors whitespace-nowrap"
+                  >
+                    {t('Try Keyboard', 'কিবোর্ড ট্রাই করুন')}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#524670] dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1.5 text-[#059669] dark:text-[#22E58A]">
+                    <Smartphone className="h-3.5 w-3.5" />
+                    {t('Direct Official Android APK · No Ads', 'অফিশিয়াল অ্যান্ড্রয়েড APK · বিজ্ঞাপন মুক্ত')}
+                  </span>
+                  <Link to="/wallpapers" className="hover:text-[#6D28D9] dark:hover:text-[#36D1FF] transition-colors">
+                    {t('Live Video Wallpapers →', 'লাইভ ভিডিও ওয়ালপেপার →')}
+                  </Link>
+                  <Link to="/stickers" className="hover:text-[#6D28D9] dark:hover:text-[#36D1FF] transition-colors">
+                    {t('Anime Sticker Studio →', 'স্টিকার স্টুডিও →')}
+                  </Link>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-purple-200/80 dark:border-purple-900/50 pt-6 text-xs">

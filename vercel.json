@@ -41,6 +41,22 @@
         { "key": "Access-Control-Allow-Origin", "value": "*" },
         { "key": "Accept-Ranges", "value": "bytes" }
       ]
+    },
+    {
+      "source": "/apk/(.*)",
+      "headers": [
+        { "key": "Content-Type", "value": "application/vnd.android.package-archive" },
+        { "key": "Cache-Control", "value": "public, max-age=300" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/apk/release.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=300" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
     }
   ],
   "rewrites": [
@@ -53,7 +69,7 @@
       "destination": "/index"
     },
     {
-      "source": "/((?!feed\\.json|stickers\\.json|wallpapers\\.json|stickers/|wallpapers/|assets/|favicon\\.ico).*)",
+      "source": "/((?!feed\\.json|stickers\\.json|wallpapers\\.json|stickers/|wallpapers/|apk/|assets/|favicon\\.ico).*)",
       "destination": "/index"
     }
   ]

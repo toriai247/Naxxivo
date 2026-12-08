@@ -101,15 +101,54 @@
   50% { transform: translateY(-6px); }
 }
 
+@keyframes emoApkSheen {
+  0% { transform: translateX(-140%) skewX(-20deg); }
+  45%, 100% { transform: translateX(260%) skewX(-20deg); }
+}
+
+@keyframes emoApkDrop {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(2.5px); }
+}
+
 .animate-float-slow {
   animation: floatSlow 4s ease-in-out infinite;
+}
+
+.emo-apk-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.18s ease;
+}
+
+.emo-apk-btn:hover {
+  transform: translateY(-1.5px);
+}
+
+.emo-apk-btn:active {
+  transform: translateY(0px) scale(0.985);
+}
+
+.emo-apk-sheen {
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  pointer-events: none;
+  animation: emoApkSheen 3.8s ease-in-out infinite;
+}
+
+.emo-apk-arrow {
+  animation: emoApkDrop 1.7s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-float-slow {
+  .animate-float-slow,
+  .emo-apk-sheen,
+  .emo-apk-arrow {
     animation: none;
   }
 }

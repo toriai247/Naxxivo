@@ -24,3 +24,13 @@ Browser-embedded Virtual Phone built directly from the Android app's typing engi
    ```
 2. Register the new wallpaper object inside `public/wallpapers.json` with its matching `accentColor`, `secondaryColor`, `keyTintColor`, `keyTextColor`, `recommendedKeyStyle` (`glass_neon`, `amoled_outline`, `frosted_soft`, or `minimal_matte`), `recommendedKeyOpacity`, and `recommendedDimOpacity`.
 3. Every entry registered in `public/wallpapers.json` automatically appears on `/wallpapers` with interactive original-layout Bangla/English typing over the video loop and syncs to the Android keyboard app.
+
+---
+
+## How to Update the Android APK
+
+1. Drop or replace your compiled Android APK inside the dedicated folder **`public/apk/`**:
+   - Default file path: `public/apk/emo-keys_naxxivo.online.apk`
+2. Optionally update `public/apk/release.json` with the new `version`, `sizeLabel`, `updatedAt`, or `fileName` (`downloadName`).
+3. The **Download EMO Keys APK** button on the Home page automatically pulls metadata from `/apk/release.json` and serves the `.apk` directly from `/apk/`.
+
