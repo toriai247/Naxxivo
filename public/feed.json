@@ -1,15 +1,15 @@
 {
   "siteName": "EMO Keys Hub",
-  "feedRevision": 40,
-  "updatedAt": "2026-12-07T23:05:00Z",
+  "feedRevision": 41,
+  "updatedAt": "2026-12-08T11:05:00Z",
   "latestBanner": {
     "id": "emo_v35_virtual_phone_wallpapers",
     "category": "update",
     "badge": "v3.5+",
-    "title": "Virtual Phone Bangla Keyboard + Interactive Live Wallpapers",
-    "titleBn": "ভার্চুয়াল ফোনে বাংলা কিবোর্ড ও লাইভ ওয়ালপেপারে অরিজিনাল টাইপিং!",
-    "subtitle": "Try Avro phonetic typing live across 8 Android themes in our Virtual Phone, or type directly over 11 looping HD video wallpapers synced via /wallpapers.json.",
-    "subtitleBn": "৮টি অরিজিনাল থিমসহ ভার্চুয়াল ফোনে বাংলা টাইপ করুন, অথবা /wallpapers.json থেকে ১১টি লাইভ ভিডিও ওয়ালপেপারের ওপর সরাসরি টাইপ করে দেখুন।",
+    "title": "Virtual Phone Bangla Keyboard + 15 Live Video Wallpapers",
+    "titleBn": "ভার্চুয়াল ফোনে বাংলা কিবোর্ড ও ১৫টি লাইভ ভিডিও ওয়ালপেপার!",
+    "subtitle": "Try Avro phonetic typing live across 26 Android themes in our Virtual Phone, or type directly over 15 looping HD video wallpapers synced via /wallpapers.json.",
+    "subtitleBn": "২৬টি অরিজিনাল থিমসহ ভার্চুয়াল ফোনে বাংলা টাইপ করুন, অথবা /wallpapers.json থেকে ১৫টি লাইভ ভিডিও ওয়ালপেপারের ওপর সরাসরি টাইপ করে দেখুন।",
     "ctaLabel": "Try Virtual Keyboard",
     "ctaLabelBn": "ভার্চুয়াল কিবোর্ড ট্রাই করুন",
     "url": "/try"
@@ -25,21 +25,21 @@
       "url": "/try",
       "title": "Virtual Phone Keyboard Playground & Light Purple Portal Theme",
       "titleBn": "ভার্চুয়াল ফোন কিবোর্ড প্লেগ্রাউন্ড ও লাইট পার্পল থিম",
-      "summary": "Test authentic Phonetic.kt Bangla typing, Layouts.kt key weights, and 8 real KeyboardTheme.kt palettes in your browser—plus interactive typing over every live video wallpaper.",
-      "summaryBn": "ব্রাউজারেই আসল Phonetic.kt বাংলা টাইপিং, Layouts.kt বাটন এবং ৮টি অরিজিনাল থিম টেস্ট করুন—সাথে প্রতিটি লাইভ ভিডিও ওয়ালপেপারে টাইপিং সাপোর্ট।"
+      "summary": "Test authentic Phonetic.kt Bangla typing, Layouts.kt key weights, and 26 real KeyboardTheme.kt palettes in your browser—plus interactive typing over every live video wallpaper.",
+      "summaryBn": "ব্রাউজারেই আসল Phonetic.kt বাংলা টাইপিং, Layouts.kt বাটন এবং ২৬টি অরিজিনাল থিম টেস্ট করুন—সাথে প্রতিটি লাইভ ভিডিও ওয়ালপেপারে টাইপিং সাপোর্ট।"
     },
     {
       "id": "upd_live_video_wallpapers",
-      "revision": 39,
+      "revision": 41,
       "category": "update",
       "versionTag": "HD LOOP",
       "isPinned": true,
-      "publishedAt": "2026-12-07",
+      "publishedAt": "2026-12-08",
       "url": "/wallpapers",
-      "title": "Live Video Keyboard Wallpapers & Custom Key Styling (11 Loops)",
-      "titleBn": "লাইভ ভিডিও কিবোর্ড ওয়ালপেপার ও কাস্টম কী স্টাইলিং (১১টি লুপ)",
-      "summary": "Browse and sync 11 muted H.264 looping keyboard wallpapers including Six Eyes Ice Glow, Purple & Red Heart Eyes, Crimson & Cobalt Gaze, Manga Halo Violet, and Furina Kinetic Vibe via /wallpapers.json.",
-      "summaryBn": "Six Eyes Ice Glow, Purple & Red Heart Eyes, Crimson & Cobalt Gaze, Manga Halo Violet সহ ১১টি হালকা HD ভিডিও ওয়ালপেপার এখন /wallpapers.json-এ।"
+      "title": "Live Video Keyboard Wallpapers & Custom Key Styling (15 Loops)",
+      "titleBn": "লাইভ ভিডিও কিবোর্ড ওয়ালপেপার ও কাস্টম কী স্টাইলিং (১৫টি লুপ)",
+      "summary": "Browse and sync 15 muted H.264 looping keyboard wallpapers including Emerald Blade Gaze, Golden Sunset Mikey, Crimson Sun Blade, Jade Ink Eyes, Six Eyes Ice Glow, and Furina Kinetic Vibe via /wallpapers.json.",
+      "summaryBn": "Emerald Blade Gaze, Golden Sunset Mikey, Crimson Sun Blade, Jade Ink Eyes সহ ১৫টি হালকা HD ভিডিও ওয়ালপেপার এখন /wallpapers.json-এ।"
     },
     {
       "id": "feat_live_video_wallpapers",
