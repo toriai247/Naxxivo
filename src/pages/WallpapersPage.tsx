@@ -1,11 +1,29 @@
-import {Check, Copy, Download, Eye, EyeOff, Film, Maximize2, RotateCcw, Search, X} from 'lucide-react';
+import {
+  ArrowBigUp,
+  Check,
+  ChevronUp,
+  Copy,
+  Delete,
+  Download,
+  Eye,
+  EyeOff,
+  Film,
+  Globe,
+  Maximize2,
+  Mic,
+  RotateCcw,
+  Search,
+  Smile,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {KeyEffectsCanvas, type KeyTapPulse} from '../components/KeyEffectsCanvas';
 import {usePortal} from '../context/PortalContext';
 import {
+  type KeySpec,
   type LanguageMode,
   type PanelMode,
-  type KeySpec,
   resolveKeyboardRows,
 } from '../data/keyboardLayout';
 import {convertPhonetic} from '../data/keyboardPhonetic';
@@ -68,21 +86,30 @@ function formatSizeMb(kb: number): string {
   return `${(kb / 1024).toFixed(1)} MB HD`;
 }
 
-interface KeyboardOverlayProps {
+const LANG_ORDER: LanguageMode[] = ['english', 'avro', 'probhat'];
+
+interface LiveWallpaperKeyboardCardProps {
   wallpaper: WallpaperItem;
+  showKeyboard: boolean;
   compact?: boolean;
+  onExpand?: () => void;
+  onCloseModal?: () => void;
 }
 
-const LANG_ORDER: LanguageMode[] = ['avro', 'probhat', 'english'];
-
-function InteractiveOriginalKeyboardOverlay({wallpaper, compact = true}: KeyboardOverlayProps) {
+function LiveWallpaperKeyboardStage({
+  wallpaper,
+  showKeyboard,
+  compact = true,
+  onExpand,
+  onCloseModal,
+}: LiveWallpaperKeyboardCardProps) {
   const {t} = usePortal();
-  const [langMode, setLangMode] = useState<LanguageMode>('avro');
+  const [langMode, setLangMode] = useState<LanguageMode>('english');
   const [panelMode, setPanelMode] = useState<PanelMode>('letters');
   const [presetKey, setPresetKey] = useState<PresetKey>(() => defaultPresetForWallpaper(wallpaper));
   const [committed, setCommitted] = useState('');
   const [buf, setBuf] = useState('');
-  const [shiftOn, setShiftOn] = useState(false);
+  const [shiftOn, setShiftOn] = useState(true);
   const [pressedKeyId, setPressedKeyId] = useState<string | null>(null);
   const [hintToast, setHintToast] = useState<string | null>(null);
   const [tapPulse, setTapPulse] = useState<KeyTapPulse | null>(null);
@@ -113,15 +140,21 @@ function InteractiveOriginalKeyboardOverlay({wallpaper, compact = true}: Keyboar
       resolveKeyboardRows({
         languageMode: langMode,
         panel: panelMode,
-        numberRow: false,
-        bnDigits: true,
+        numberRow: true,
+        bnDigits: isBangla,
       }),
-    [langMode, panelMode]
+    [langMode, panelMode, isBangla]
   );
 
   const preview = langMode === 'avro' ? convertPhonetic(buf) : buf;
   const typedText = committed + preview;
-  const suggestions = useMemo(() => getSuggestions(buf, isBangla), [buf, isBangla]);
+
+  const stripSuggestions = useMemo(() => {
+    if (!buf && !committed) {
+      return isBangla ? ['কেমন', 'আছো', 'কিবোর্ড'] : ['keyboard', 'kore', 'website'];
+    }
+    return getSuggestions(buf, isBangla).slice(0, 4);
+  }, [buf, committed, isBangla]);
 
   const emitTapFx = (el: HTMLElement | null, isAccent: boolean) => {
     if (!el || !rowsWrapRef.current) return;
@@ -143,6 +176,21 @@ function InteractiveOriginalKeyboardOverlay({wallpaper, compact = true}: Keyboar
     setBuf('');
   };
 
+  const cycleLanguage = () => {
+    if (buf.length > 0) commitWord('');
+    const next = LANG_ORDER[(LANG_ORDER.indexOf(langMode) + 1) % LANG_ORDER.length];
+    setLangMode(next);
+    setPanelMode('letters');
+    setShiftOn(next === 'english');
+    flashHint(
+      next === 'avro'
+        ? 'অভ্র ফনেটিক'
+        : next === 'probhat'
+          ? 'বাংলা (প্রভাত)'
+          : 'English'
+    );
+  };
+
   const handleKeyPress = (key: KeySpec, el: HTMLElement | null) => {
     emitTapFx(el, key.type === 'enter' || (key.type === 'shift' && shiftOn));
     switch (key.type) {
@@ -158,23 +206,11 @@ function InteractiveOriginalKeyboardOverlay({wallpaper, compact = true}: Keyboar
         return;
       case 'enter':
         commitWord(' ');
-        flashHint(t('Sent line ✓', 'লাইনে পাঠানো হয়েছে ✓'));
+        flashHint(t('Search / Send ✓', 'পাঠানো হয়েছে ✓'));
         return;
-      case 'lang': {
-        if (buf.length > 0) commitWord('');
-        const next = LANG_ORDER[(LANG_ORDER.indexOf(langMode) + 1) % LANG_ORDER.length];
-        setLangMode(next);
-        setPanelMode('letters');
-        setShiftOn(false);
-        flashHint(
-          next === 'avro'
-            ? 'অভ্র ফনেটিক'
-            : next === 'probhat'
-              ? 'বাংলা (প্রভাত)'
-              : 'English'
-        );
+      case 'lang':
+        cycleLanguage();
         return;
-      }
       case 'symbols':
         setPanelMode('symbols');
         setShiftOn(false);
@@ -185,13 +221,13 @@ function InteractiveOriginalKeyboardOverlay({wallpaper, compact = true}: Keyboar
         return;
       case 'abc':
         setPanelMode('letters');
-        setShiftOn(false);
+        setShiftOn(langMode === 'english');
         return;
       case 'emoji':
-        flashHint('🙂 ' + t('Sticker Studio has 30 stickers', 'স্টিকার স্টুডিওতে ৩০টি স্টিকার'));
+        flashHint(t('Sticker Studio has 30 HD stickers', 'স্টিকার স্টুডিওতে ৩০টি স্টিকার'));
         return;
       case 'mic':
-        flashHint('🎤 ' + t('Jarvis voice ready', 'জার্ভিস ভয়েস'));
+        flashHint(t('Jarvis voice ready', 'জার্ভিস ভয়েস রেডি'));
         return;
       default: {
         const raw = shiftOn ? key.shiftLabel ?? key.label.toUpperCase() : key.label;
@@ -214,244 +250,417 @@ function InteractiveOriginalKeyboardOverlay({wallpaper, compact = true}: Keyboar
   const preset = LIVE_KEY_PRESETS[presetKey];
   const baseOpacity =
     presetKey === defaultPresetForWallpaper(wallpaper)
-      ? Math.max(0.18, wallpaper.recommendedKeyOpacity)
-      : preset.keyAlpha;
+      ? Math.max(0.24, Math.min(wallpaper.recommendedKeyOpacity, 0.44))
+      : Math.min(preset.keyAlpha, 0.44);
 
   const isNeon = presetKey === 'neon';
   const isClear = presetKey === 'transparent';
   const is3D = presetKey === 'threed';
 
-  const charBg = hexToRgba(wallpaper.keyTintColor, isClear ? 0.22 : baseOpacity);
-  const fnBg = hexToRgba(wallpaper.keyTintColor, isClear ? 0.30 : Math.min(baseOpacity + 0.16, 0.82));
+  const charBg = hexToRgba(wallpaper.keyTintColor, isClear ? 0.16 : baseOpacity);
+  const fnBg = hexToRgba(wallpaper.keyTintColor, isClear ? 0.24 : Math.min(baseOpacity + 0.12, 0.56));
   const borderColor = isNeon
-    ? hexToRgba(wallpaper.accentColor, 0.82)
+    ? hexToRgba(wallpaper.accentColor, 0.85)
     : isClear
-      ? 'rgba(255,255,255,0.42)'
-      : hexToRgba(wallpaper.accentColor, 0.35);
+      ? 'rgba(255,255,255,0.36)'
+      : 'rgba(255,255,255,0.28)';
+
+  const renderKeyContent = (k: KeySpec, label: string) => {
+    const iconCls = compact ? 'h-3 w-3' : 'h-4 w-4';
+    switch (k.type) {
+      case 'shift':
+        return <ArrowBigUp className={`${iconCls} fill-current`} />;
+      case 'backspace':
+        return <Delete className={iconCls} />;
+      case 'lang':
+        return <Globe className={iconCls} />;
+      case 'emoji':
+        return <Smile className={iconCls} />;
+      case 'mic':
+        return <Mic className={iconCls} />;
+      case 'enter':
+        return <Search className={iconCls} />;
+      default:
+        return <span>{label}</span>;
+    }
+  };
 
   return (
-    <div
-      className={`absolute inset-0 flex flex-col justify-end transition-opacity duration-200 ${
-        compact ? 'p-2' : 'p-4 sm:p-5'
-      }`}
-      style={{
-        background: `linear-gradient(to bottom, rgba(6,5,14,${Math.max(preset.dimAlpha * 0.35, 0.06)}) 0%, rgba(6,5,14,${Math.min(preset.dimAlpha + 0.34, 0.72)}) 100%)`,
-      }}
-    >
-      {hintToast && (
+    <div className="flex flex-col bg-[#080710]">
+      {/* App Input Bar ABOVE keyboard (mirrors real Android app bar above 118% video keyboard) */}
+      {showKeyboard && (
         <div
-          className="mb-1 self-center rounded-md px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur-md"
-          style={{
-            backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.92),
-            color: wallpaper.keyTextColor,
-            border: `1px solid ${wallpaper.accentColor}`,
-          }}
+          className={`flex items-center justify-between gap-2 border-b border-white/10 bg-[#0C0B14] ${
+            compact ? 'px-2.5 py-1.5' : 'px-3.5 py-2.5'
+          }`}
         >
-          {hintToast}
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1">
+            <Search className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} shrink-0 text-slate-400`} />
+            <div className={`min-w-0 flex-1 truncate ${compact ? 'text-[11px]' : 'text-xs sm:text-sm'} text-white`}>
+              {typedText ? (
+                <span>
+                  {committed}
+                  {preview && (
+                    <span
+                      className="underline decoration-dotted font-semibold"
+                      style={{color: wallpaper.accentColor}}
+                    >
+                      {preview}
+                    </span>
+                  )}
+                </span>
+              ) : (
+                <span className="text-slate-400">
+                  {isBangla
+                    ? t('Tap keys below to type বাংলা…', 'নিচের কিবোর্ডে বাংলা টাইপ করুন…')
+                    : t('Search or type here…', 'এখানে টাইপ করে দেখুন…')}
+                </span>
+              )}
+            </div>
+            {typedText && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCommitted('');
+                  setBuf('');
+                }}
+                aria-label={t('Clear typed preview', 'লেখা মুছুন')}
+                className="shrink-0 text-slate-400 hover:text-white cursor-pointer"
+              >
+                <RotateCcw className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={cycleLanguage}
+              className={`rounded-full border border-white/15 bg-white/[0.07] font-bold text-slate-100 hover:border-white/40 cursor-pointer ${
+                compact ? 'px-2 py-0.5 text-[9.5px]' : 'px-2.5 py-1 text-[11px]'
+              }`}
+              style={{color: wallpaper.accentColor}}
+              title={t('Switch English / Avro / Probhat', 'ভাষা পরিবর্তন করুন')}
+            >
+              {langMode === 'english' ? 'EN' : langMode === 'avro' ? 'অভ্র' : 'প্রভাত'}
+            </button>
+            {onExpand && (
+              <button
+                type="button"
+                onClick={onExpand}
+                aria-label={t(`Expand ${wallpaper.title}`, `${wallpaper.titleBn} বড় করে দেখুন`)}
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-slate-200 hover:text-white cursor-pointer"
+              >
+                <Maximize2 className="h-3 w-3" />
+              </button>
+            )}
+            {onCloseModal && (
+              <button
+                type="button"
+                onClick={onCloseModal}
+                aria-label={t('Close preview', 'বন্ধ করুন')}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/[0.08] text-slate-200 hover:text-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
         </div>
       )}
 
-      {/* Top Output & LiveKeyPreset Selector Strip */}
-      <div
-        className={`mb-1 flex items-center justify-between gap-2 rounded-md px-2 backdrop-blur-md ${
-          compact ? 'py-1 text-[10px]' : 'py-1.5 px-3 text-xs sm:text-sm'
-        }`}
-        style={{
-          backgroundColor: hexToRgba(wallpaper.keyTintColor, Math.min(baseOpacity + 0.25, 0.86)),
-          color: wallpaper.keyTextColor,
-          border: `1px solid ${hexToRgba(wallpaper.accentColor, 0.42)}`,
-        }}
-      >
-        <div className="min-w-0 flex-1 truncate font-medium flex items-center gap-1.5">
-          {typedText ? (
-            <>
-              <span className="truncate">{committed}</span>
-              {preview && (
-                <span
-                  className="rounded px-1 font-semibold underline decoration-dotted shrink-0"
-                  style={{color: wallpaper.accentColor}}
-                >
-                  {preview}
-                </span>
-              )}
-            </>
-          ) : (
-            <span className="opacity-75 truncate">
-              {isBangla ? t('Tap keys to type বাংলা…', 'এখানে বাংলা টাইপ করে দেখুন…') : 'Tap keys to type English…'}
-            </span>
-          )}
-        </div>
+      {/* Full-bleed 118%-height Keyboard Aspect Container (crops left/right sides cleanly like phone) */}
+      <div className="relative aspect-[10/9] w-full overflow-hidden bg-[#080612]">
+        <video
+          src={wallpaper.videoUrl}
+          poster={wallpaper.thumbnailUrl}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          className="h-full w-full object-cover object-center"
+        />
 
-        <div className="flex items-center gap-1 shrink-0">
-          {!compact && (
-            <div className="hidden sm:flex items-center gap-1 mr-1">
-              {(Object.keys(LIVE_KEY_PRESETS) as PresetKey[]).map((pk) => (
+        {!showKeyboard && (
+          <div className="absolute right-2.5 top-2.5 z-20 flex items-center gap-1.5">
+            {onExpand && (
+              <button
+                type="button"
+                onClick={onExpand}
+                aria-label={t(`Expand ${wallpaper.title}`, `${wallpaper.titleBn} বড় করে দেখুন`)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-950/75 text-slate-100 backdrop-blur-md hover:bg-slate-900 hover:text-white transition-colors cursor-pointer"
+              >
+                <Maximize2 className="h-4 w-4" />
+              </button>
+            )}
+            {onCloseModal && (
+              <button
+                type="button"
+                onClick={onCloseModal}
+                aria-label={t('Close preview', 'বন্ধ করুন')}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-950/80 text-white hover:bg-slate-900 cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            )}
+          </div>
+        )}
+
+        {showKeyboard && (
+          <div
+            className={`absolute inset-0 flex flex-col justify-between ${
+              compact ? 'px-1.5 pt-1.5 pb-1.5' : 'px-2.5 pt-2.5 pb-2.5 sm:px-3 sm:pt-3 sm:pb-3'
+            }`}
+            style={{
+              backgroundColor: `rgba(6, 7, 16, ${Math.min(wallpaper.recommendedDimOpacity, 0.2)})`,
+            }}
+          >
+            {hintToast && (
+              <div
+                className="pointer-events-none absolute left-1/2 top-9 z-30 -translate-x-1/2 rounded-full px-3 py-0.5 text-[10px] font-bold shadow-lg backdrop-blur-md"
+                style={{
+                  backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.94),
+                  color: wallpaper.keyTextColor,
+                  border: `1px solid ${wallpaper.accentColor}`,
+                }}
+              >
+                {hintToast}
+              </div>
+            )}
+
+            {/* Top Android Strip: ^ | Mic | AI | AFK | Suggestion Pills */}
+            <div
+              className={`relative z-20 flex items-center gap-1 overflow-x-auto no-scrollbar ${
+                compact ? 'h-[26px] mb-1' : 'h-[34px] mb-1.5'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => flashHint(t('EMO Toolbar', 'EMO টুলবার'))}
+                aria-label="Toolbar"
+                className={`flex shrink-0 items-center justify-center rounded-full backdrop-blur-[3px] cursor-pointer ${
+                  compact ? 'h-[22px] w-[22px]' : 'h-[28px] w-[28px]'
+                }`}
+                style={{
+                  backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.56),
+                  border: `1px solid ${borderColor}`,
+                  color: wallpaper.keyTextColor,
+                }}
+              >
+                <ChevronUp className={compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => flashHint(t('Jarvis Voice ready', 'জার্ভিস ভয়েস'))}
+                aria-label="Voice"
+                className={`flex shrink-0 items-center justify-center rounded-full backdrop-blur-[3px] cursor-pointer ${
+                  compact ? 'h-[22px] w-[22px]' : 'h-[28px] w-[28px]'
+                }`}
+                style={{
+                  backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.56),
+                  border: `1px solid ${borderColor}`,
+                  color: wallpaper.keyTextColor,
+                }}
+              >
+                <Mic className={compact ? 'h-2.5 w-2.5' : 'h-3.5 w-3.5'} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => flashHint(t('EMO Jarvis AI Compose', 'EMO জার্ভিস AI'))}
+                className={`flex shrink-0 items-center gap-0.5 rounded-full font-bold backdrop-blur-[3px] cursor-pointer ${
+                  compact ? 'h-[22px] px-1.5 text-[9px]' : 'h-[28px] px-2.5 text-[11px]'
+                }`}
+                style={{
+                  backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.62),
+                  border: `1.2px solid ${wallpaper.accentColor}`,
+                  color: '#FFFFFF',
+                }}
+              >
+                <Sparkles className={compact ? 'h-2.5 w-2.5' : 'h-3 w-3'} style={{color: wallpaper.accentColor}} />
+                <span>AI</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => flashHint(t('AFK Auto-Reply Mode', 'AFK অটো-রিপ্লাই'))}
+                className={`flex shrink-0 items-center rounded-full font-semibold backdrop-blur-[3px] cursor-pointer ${
+                  compact ? 'h-[22px] px-1.5 text-[8.5px]' : 'h-[28px] px-2.5 text-[10.5px]'
+                }`}
+                style={{
+                  backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.54),
+                  border: `1px solid ${borderColor}`,
+                  color: 'rgba(255,255,255,0.78)',
+                }}
+              >
+                AFK
+              </button>
+
+              {stripSuggestions.map((w) => (
                 <button
-                  key={pk}
+                  key={w}
                   type="button"
-                  onClick={() => setPresetKey(pk)}
-                  className="rounded px-1.5 py-0.5 text-[10px] font-bold transition-colors cursor-pointer"
+                  onClick={() => {
+                    setCommitted((c) => (c ? `${c.trimEnd()} ` : '') + w + ' ');
+                    setBuf('');
+                  }}
+                  className={`flex shrink-0 items-center rounded-full font-medium backdrop-blur-[3px] whitespace-nowrap cursor-pointer ${
+                    compact ? 'h-[22px] px-2 text-[9px]' : 'h-[28px] px-3 text-[11px]'
+                  }`}
                   style={{
-                    backgroundColor:
-                      presetKey === pk ? wallpaper.accentColor : 'rgba(255,255,255,0.08)',
-                    color: presetKey === pk ? '#090612' : wallpaper.keyTextColor,
+                    backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.62),
+                    border: `1px solid ${borderColor}`,
+                    color: wallpaper.keyTextColor,
                   }}
                 >
-                  {t(LIVE_KEY_PRESETS[pk].label, LIVE_KEY_PRESETS[pk].labelBn)}
+                  {w}
                 </button>
               ))}
             </div>
-          )}
-          <span
-            className="font-mono-num text-[9px] sm:text-[10px] font-bold uppercase"
-            style={{color: wallpaper.secondaryColor}}
-          >
-            {langMode === 'avro' ? 'অভ্র' : langMode === 'probhat' ? 'প্রভাত' : 'EN'}
-          </span>
-          {typedText && (
-            <button
-              type="button"
-              onClick={() => {
-                setCommitted('');
-                setBuf('');
-              }}
-              aria-label={t('Clear typed preview', 'লেখা মুছুন')}
-              className="rounded p-0.5 opacity-80 hover:opacity-100 cursor-pointer"
-              style={{color: wallpaper.keyTextColor}}
+
+            {/* Full-Height 5-Row Keyboard Matrix + KeyEffectsCanvas */}
+            <div
+              ref={rowsWrapRef}
+              className={`relative flex-1 flex flex-col ${compact ? 'gap-[3px]' : 'gap-1 sm:gap-1.5'}`}
             >
-              <RotateCcw className={compact ? 'h-2.5 w-2.5' : 'h-3.5 w-3.5'} />
-            </button>
-          )}
-        </div>
+              <KeyEffectsCanvas
+                kind={isNeon ? 'neon_pulse' : 'ripple'}
+                accentColor={wallpaper.accentColor}
+                intensity="normal"
+                pulse={tapPulse}
+              />
+
+              {rows.map((row, rowIdx) => (
+                <div
+                  key={rowIdx}
+                  className={`relative z-10 flex flex-1 min-h-0 ${compact ? 'gap-[3px]' : 'gap-1 sm:gap-1.5'}`}
+                >
+                  {row.keys.map((k, ki) => {
+                    if (k.spacer) {
+                      return <div key={ki} style={{flex: k.weight * 0.45}} />;
+                    }
+                    const keyId = `${rowIdx}-${ki}`;
+                    const isChar = !k.type || k.type === 'char';
+                    const isFn = !isChar && k.type !== 'space';
+                    const isShiftActive = k.type === 'shift' && shiftOn;
+                    const isEnter = k.type === 'enter';
+                    const isAccentKey = isShiftActive || isEnter;
+
+                    const displayLabel =
+                      isChar && shiftOn ? k.shiftLabel ?? k.label.toUpperCase() : k.label;
+                    const showCornerAlt =
+                      isChar &&
+                      k.alt &&
+                      !(rowIdx === 0 && !isBangla) &&
+                      !(rowIdx === 1 && langMode !== 'probhat');
+                    const isPressed = pressedKeyId === keyId;
+
+                    return (
+                      <button
+                        key={ki}
+                        type="button"
+                        onPointerDown={() => setPressedKeyId(keyId)}
+                        onPointerLeave={() => setPressedKeyId(null)}
+                        onClick={(e) => {
+                          setPressedKeyId(null);
+                          handleKeyPress(k, e.currentTarget);
+                        }}
+                        className={`relative flex h-full items-center justify-center font-semibold select-none transition-transform active:scale-95 cursor-pointer ${
+                          isClear ? '' : 'backdrop-blur-[3px]'
+                        } ${
+                          compact
+                            ? k.type === 'space'
+                              ? 'text-[9.5px]'
+                              : k.type === 'symbols' || k.type === 'abc' || k.type === 'symbols2'
+                                ? 'text-[9px]'
+                                : 'text-[12px]'
+                            : k.type === 'space'
+                              ? 'text-xs'
+                              : k.type === 'symbols' || k.type === 'abc' || k.type === 'symbols2'
+                                ? 'text-[11px]'
+                                : 'text-sm sm:text-[15px]'
+                        }`}
+                        style={{
+                          flex: k.weight,
+                          backgroundColor: isAccentKey
+                            ? hexToRgba(wallpaper.accentColor, 0.92)
+                            : isFn
+                              ? fnBg
+                              : charBg,
+                          color: isAccentKey ? '#FFFFFF' : wallpaper.keyTextColor,
+                          border: `${isNeon ? '1.35px' : '1px'} solid ${
+                            isAccentKey ? wallpaper.accentColor : borderColor
+                          }`,
+                          boxShadow: isNeon
+                            ? `0 0 6px ${hexToRgba(wallpaper.accentColor, 0.35)}`
+                            : is3D
+                              ? '0 2.5px 0 rgba(0,0,0,0.45)'
+                              : 'inset 0 1px 0 rgba(255,255,255,0.12)',
+                          borderRadius: `${compact ? Math.min(preset.radius, 7) : Math.max(preset.radius, 8)}px`,
+                        }}
+                      >
+                        {showCornerAlt && (
+                          <span
+                            className={`pointer-events-none absolute opacity-75 font-medium ${
+                              compact ? 'right-1 top-0.5 text-[7px]' : 'right-1.5 top-0.5 text-[8.5px]'
+                            }`}
+                            style={{color: wallpaper.keyTextColor}}
+                          >
+                            {k.alt}
+                          </span>
+                        )}
+                        <span className={showCornerAlt ? 'pt-1' : undefined}>
+                          {renderKeyContent(k, displayLabel)}
+                        </span>
+
+                        {isPressed && isChar && (
+                          <span
+                            className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 z-30 flex h-8 min-w-[28px] items-center justify-center rounded-lg px-2 text-sm font-bold shadow-lg"
+                            style={{
+                              backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.96),
+                              color: wallpaper.keyTextColor,
+                              border: `1px solid ${wallpaper.accentColor}`,
+                            }}
+                          >
+                            {displayLabel}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Suggestion Pills Strip (when expanded or typing) */}
-      {(!compact || buf.length > 0) && (
-        <div className="mb-1 flex items-center gap-1 overflow-x-auto no-scrollbar">
-          {suggestions.map((w) => (
-            <button
-              key={w}
-              type="button"
-              onClick={() => {
-                setCommitted((c) => (c ? `${c.trimEnd()} ` : '') + w + ' ');
-                setBuf('');
-              }}
-              className={`rounded-md px-2 font-semibold backdrop-blur-md whitespace-nowrap cursor-pointer ${
-                compact ? 'py-0.5 text-[9.5px]' : 'py-1 text-[11px]'
-              }`}
-              style={{
-                backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.72),
-                color: wallpaper.keyTextColor,
-                border: `1px solid ${hexToRgba(wallpaper.accentColor, 0.35)}`,
-              }}
-            >
-              {w}
-            </button>
-          ))}
+      {/* Expanded Preset Switcher Strip */}
+      {!compact && showKeyboard && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#0C0B14] px-3.5 py-2">
+          <span className="text-[11px] font-semibold text-slate-300">
+            {t('Key Style Preset:', 'কী স্টাইল প্রিসেট:')}
+          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(Object.keys(LIVE_KEY_PRESETS) as PresetKey[]).map((pk) => (
+              <button
+                key={pk}
+                type="button"
+                onClick={() => setPresetKey(pk)}
+                className="rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer"
+                style={{
+                  backgroundColor:
+                    presetKey === pk ? wallpaper.accentColor : 'rgba(255,255,255,0.08)',
+                  color: presetKey === pk ? '#090612' : '#E2E8F0',
+                }}
+              >
+                {t(LIVE_KEY_PRESETS[pk].label, LIVE_KEY_PRESETS[pk].labelBn)}
+              </button>
+            ))}
+          </div>
         </div>
       )}
-
-      {/* Original Layout Rows + Live KeyEffectsCanvas */}
-      <div
-        ref={rowsWrapRef}
-        className={`relative ${compact ? 'space-y-[2.5px]' : 'space-y-1.5'}`}
-      >
-        <KeyEffectsCanvas
-          kind={isNeon ? 'neon_pulse' : 'ripple'}
-          accentColor={wallpaper.accentColor}
-          intensity="normal"
-          pulse={tapPulse}
-        />
-
-        {rows.map((row, rowIdx) => (
-          <div key={rowIdx} className={`relative z-10 flex ${compact ? 'gap-[2.5px]' : 'gap-1 sm:gap-1.5'}`}>
-            {row.keys.map((k, ki) => {
-              if (k.spacer) {
-                return <div key={ki} style={{flex: k.weight}} />;
-              }
-              const keyId = `${rowIdx}-${ki}`;
-              const isChar = !k.type || k.type === 'char';
-              const isFn = !isChar && k.type !== 'space';
-              const isShiftActive = k.type === 'shift' && shiftOn;
-              const isEnter = k.type === 'enter';
-              const label =
-                k.type === 'shift'
-                  ? '⇧'
-                  : k.type === 'backspace'
-                    ? '⌫'
-                    : isChar && shiftOn
-                      ? k.shiftLabel ?? k.label.toUpperCase()
-                      : k.label;
-              const altText = !compact && isChar && !(shiftOn && k.shiftLabel) ? k.alt : undefined;
-              const isPressed = pressedKeyId === keyId;
-
-              return (
-                <button
-                  key={ki}
-                  type="button"
-                  onPointerDown={() => setPressedKeyId(keyId)}
-                  onPointerLeave={() => setPressedKeyId(null)}
-                  onClick={(e) => {
-                    setPressedKeyId(null);
-                    handleKeyPress(k, e.currentTarget);
-                  }}
-                  className={`relative flex items-center justify-center rounded font-medium select-none transition-transform active:scale-95 cursor-pointer ${
-                    isClear ? '' : 'backdrop-blur-md'
-                  } ${
-                    compact
-                      ? rows.length >= 5
-                        ? 'h-[17px] text-[8.5px]'
-                        : 'h-[20px] text-[9.5px]'
-                      : rows.length >= 5
-                        ? 'h-6 sm:h-8 text-[11px] sm:text-xs'
-                        : 'h-7 sm:h-9 text-xs sm:text-sm'
-                  }`}
-                  style={{
-                    flex: k.weight,
-                    backgroundColor:
-                      isShiftActive || isEnter
-                        ? hexToRgba(wallpaper.accentColor, 0.48)
-                        : isFn
-                          ? fnBg
-                          : charBg,
-                    color: wallpaper.keyTextColor,
-                    border: `${isNeon ? '1.4px' : '1px'} solid ${isEnter ? wallpaper.accentColor : borderColor}`,
-                    boxShadow: isNeon
-                      ? `0 0 7px ${hexToRgba(wallpaper.accentColor, 0.35)}`
-                      : is3D
-                        ? `0 2.5px 0 ${hexToRgba('#000000', 0.45)}`
-                        : undefined,
-                    borderRadius: `${preset.radius}px`,
-                  }}
-                >
-                  {altText && (
-                    <span
-                      className="pointer-events-none absolute right-1 top-0.5 text-[7.5px] opacity-75"
-                      style={{color: wallpaper.keyTextColor}}
-                    >
-                      {altText}
-                    </span>
-                  )}
-                  <span className={altText ? 'pt-1' : undefined}>{label}</span>
-
-                  {isPressed && isChar && (
-                    <span
-                      className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 z-30 flex h-8 min-w-[28px] items-center justify-center rounded-lg px-2 text-sm font-bold shadow-lg"
-                      style={{
-                        backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.96),
-                        color: wallpaper.keyTextColor,
-                        border: `1px solid ${wallpaper.accentColor}`,
-                      }}
-                    >
-                      {label}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
@@ -520,8 +729,8 @@ export function WallpapersPage() {
             <Film className="h-4 w-4" />
             <span>
               {t(
-                `H.264 Looping MP4 · Cloned Android Layout & KeyEffects · ${wallpapers.length} Wallpapers`,
-                `H.264 লুপিং MP4 · অরিজিনাল কিবোর্ড লেআউট ও কী-ইফেক্ট · ${wallpapers.length}টি ওয়ালপেপার`
+                `H.264 Looping MP4 · 118% Height Android Keyboard Preview · ${wallpapers.length} Wallpapers`,
+                `H.264 লুপিং MP4 · অরিজিনাল ১১৮% উচ্চতার কিবোর্ড প্রিভিউ · ${wallpapers.length}টি ওয়ালপেপার`
               )}
             </span>
           </div>
@@ -530,8 +739,8 @@ export function WallpapersPage() {
           </h1>
           <p className="max-w-2xl text-base text-[#4A3D6B] dark:text-slate-300">
             {t(
-              'Tap keys directly on any muted HD video loop to test Avro Phonetic, Probhat Bangla, English, ?123 symbols, and Android LiveKeyPresets (Glass, 3D, Neon, Clear).',
-              'যেকোনো ভিডিওর ওপর সরাসরি অভ্র ফনেটিক, প্রভাত বাংলা, ইংরেজি, ?১২৩ চিহ্ন এবং ৪টি অরিজিনাল লাইভ-কী স্টাইল (Glass, 3D, Neon, Clear) টেস্ট করুন।'
+              'Tap directly on the full-height translucent Android keyboard over every HD video loop—complete with AI toolbar, 5-row number bar, Avro Phonetic, Probhat Bangla, and ?123 symbols.',
+              'যেকোনো ভিডিওর ওপর সরাসরি ১১৮% উচ্চতার ট্রান্সলুসেন্ট অরিজিনাল কিবোর্ডে AI টুলবার, নাম্বার রো, অভ্র ফনেটিক, প্রভাত বাংলা ও ?১২৩ চিহ্ন টেস্ট করুন।'
             )}
           </p>
         </div>
@@ -609,7 +818,7 @@ export function WallpapersPage() {
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div
               key={i}
-              className="h-80 animate-pulse rounded-2xl border border-purple-200 dark:border-purple-900/50 bg-white/70 dark:bg-[#141026]/60"
+              className="h-96 animate-pulse rounded-2xl border border-purple-200 dark:border-purple-900/50 bg-white/70 dark:bg-[#141026]/60"
             />
           ))}
         </div>
@@ -651,29 +860,12 @@ export function WallpapersPage() {
                 key={wp.id}
                 className="glass-panel overflow-hidden rounded-2xl flex flex-col justify-between"
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0A0714]">
-                  <video
-                    src={wp.videoUrl}
-                    poster={wp.thumbnailUrl}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    preload="metadata"
-                    className="h-full w-full object-cover"
-                  />
-
-                  {showOverlay && <InteractiveOriginalKeyboardOverlay wallpaper={wp} compact />}
-
-                  <button
-                    type="button"
-                    onClick={() => setExpandedItem(wp)}
-                    aria-label={t(`Expand ${wp.title}`, `${wp.titleBn} বড় করে দেখুন`)}
-                    className="absolute right-2.5 top-2.5 z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-950/75 text-slate-100 backdrop-blur-md hover:bg-slate-900 hover:text-white transition-colors cursor-pointer"
-                  >
-                    <Maximize2 className="h-4 w-4" />
-                  </button>
-                </div>
+                <LiveWallpaperKeyboardStage
+                  wallpaper={wp}
+                  showKeyboard={showOverlay}
+                  compact
+                  onExpand={() => setExpandedItem(wp)}
+                />
 
                 <div className="p-5 space-y-4">
                   <div>
@@ -770,63 +962,47 @@ export function WallpapersPage() {
         </div>
       )}
 
-      {/* Expanded Lightbox Modal */}
+      {/* Expanded Phone-Width Modal */}
       {expandedItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#140D26]/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#140D26]/85 p-3 sm:p-4 backdrop-blur-sm overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-label={expandedItem.title}
           onClick={() => setExpandedItem(null)}
         >
           <div
-            className="glass-panel w-full max-w-4xl overflow-hidden rounded-2xl"
+            className="glass-panel w-full max-w-lg overflow-hidden rounded-2xl shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative aspect-[16/10] sm:aspect-video w-full bg-[#06040D]">
-              <video
-                src={expandedItem.videoUrl}
-                poster={expandedItem.thumbnailUrl}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="h-full w-full object-cover"
-              />
-              {isOverlayOn(expandedItem.id) && (
-                <InteractiveOriginalKeyboardOverlay wallpaper={expandedItem} compact={false} />
-              )}
-              <button
-                type="button"
-                onClick={() => setExpandedItem(null)}
-                aria-label={t('Close preview', 'বন্ধ করুন')}
-                className="absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950/80 text-white hover:bg-slate-900 cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+            <LiveWallpaperKeyboardStage
+              wallpaper={expandedItem}
+              showKeyboard={isOverlayOn(expandedItem.id)}
+              compact={false}
+              onCloseModal={() => setExpandedItem(null)}
+            />
 
-            <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 p-4 sm:p-5">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#1A1033] dark:text-white">
+                <h2 className="font-display text-lg font-bold text-[#1A1033] dark:text-white">
                   {t(expandedItem.title, expandedItem.titleBn)}
                 </h2>
-                <p className="mt-1 font-mono-num text-xs text-[#524670] dark:text-slate-400">
+                <p className="mt-0.5 font-mono-num text-xs text-[#524670] dark:text-slate-400">
                   {formatSizeMb(expandedItem.fileSizeKb)} · {formatDuration(expandedItem.durationSec)} ·{' '}
                   {expandedItem.accentColor} / {expandedItem.secondaryColor} ·{' '}
                   {expandedItem.recommendedKeyStyle}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => toggleCardOverlay(expandedItem.id)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-purple-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#3B1E78] hover:border-[#7C3AED] dark:border-purple-800/70 dark:bg-[#17122B] dark:text-white dark:hover:border-[#36D1FF] whitespace-nowrap cursor-pointer"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-purple-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#3B1E78] hover:border-[#7C3AED] dark:border-purple-800/70 dark:bg-[#17122B] dark:text-white dark:hover:border-[#36D1FF] whitespace-nowrap cursor-pointer"
                 >
                   {isOverlayOn(expandedItem.id) ? (
-                    <EyeOff className="h-4 w-4" />
+                    <EyeOff className="h-3.5 w-3.5" />
                   ) : (
-                    <Eye className="h-4 w-4" />
+                    <Eye className="h-3.5 w-3.5" />
                   )}
                   {isOverlayOn(expandedItem.id)
                     ? t('Hide Keyboard', 'কিবোর্ড লুকান')
@@ -840,12 +1016,12 @@ export function WallpapersPage() {
                       `${origin || wallpapersManifest?.baseUrl || 'https://www.naxxivo.online'}${expandedItem.videoUrl}`
                     )
                   }
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-purple-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#3B1E78] hover:border-[#7C3AED] dark:border-purple-800/70 dark:bg-[#17122B] dark:text-white dark:hover:border-[#7C5CFF] whitespace-nowrap cursor-pointer"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-purple-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#3B1E78] hover:border-[#7C3AED] dark:border-purple-800/70 dark:bg-[#17122B] dark:text-white dark:hover:border-[#7C5CFF] whitespace-nowrap cursor-pointer"
                 >
                   {copiedId === `modal-${expandedItem.id}` ? (
-                    <Check className="h-4 w-4 text-[#059669] dark:text-[#22E58A]" />
+                    <Check className="h-3.5 w-3.5 text-[#059669] dark:text-[#22E58A]" />
                   ) : (
-                    <Copy className="h-4 w-4" />
+                    <Copy className="h-3.5 w-3.5" />
                   )}
                   {copiedId === `modal-${expandedItem.id}`
                     ? t('Copied Link', 'কপি হয়েছে')
@@ -854,9 +1030,9 @@ export function WallpapersPage() {
                 <a
                   href={expandedItem.videoUrl}
                   download={`${expandedItem.id}.mp4`}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#7C3AED] px-4 py-2 text-xs font-bold text-white hover:bg-[#6D28D9] dark:bg-[#36D1FF] dark:text-slate-950 dark:hover:bg-[#62dcff] whitespace-nowrap"
+                  className="ml-auto inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#7C3AED] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#6D28D9] dark:bg-[#36D1FF] dark:text-slate-950 dark:hover:bg-[#62dcff] whitespace-nowrap"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download className="h-3.5 w-3.5" />
                   {t('Download MP4', 'MP4 ডাউনলোড')}
                 </a>
               </div>
