@@ -34,8 +34,9 @@ const DEFAULT_APK: ApkReleaseInfo = {
 };
 
 export function HomePage() {
-  const {t, feed, feedLoading} = usePortal();
+  const {t, feed, feedLoading, wallpapersManifest} = usePortal();
   const banner = feed?.latestBanner;
+  const wallpaperCount = wallpapersManifest?.wallpapers.length ?? 33;
   const [apkInfo, setApkInfo] = useState<ApkReleaseInfo>(DEFAULT_APK);
   const [apkStarted, setApkStarted] = useState(false);
 
@@ -81,8 +82,8 @@ export function HomePage() {
       color: 'text-[#0284C7] dark:text-[#36D1FF]',
       titleEn: 'Live Video Wallpapers',
       titleBn: 'লাইভ ভিডিও ওয়ালপেপার',
-      descEn: 'Type live over 15 HD looping MP4 keyboard backgrounds with auto-matched glass key tints.',
-      descBn: 'অটো কী-কালার ম্যাচিংসহ ১৫টি HD লুপিং ভিডিও ওয়ালপেপারের ওপর সরাসরি টাইপ করে দেখুন।',
+      descEn: `Type live over ${wallpaperCount} HD looping MP4 keyboard backgrounds with auto-matched glass key tints.`,
+      descBn: `অটো কী-কালার ম্যাচিংসহ ${wallpaperCount}টি HD লুপিং ভিডিও ওয়ালপেপারের ওপর সরাসরি টাইপ করে দেখুন।`,
       to: '/wallpapers',
       ctaEn: 'Try Live Wallpapers',
       ctaBn: 'ওয়ালপেপার দেখুন',
@@ -203,7 +204,7 @@ export function HomePage() {
                   <p className="text-[#524670] dark:text-slate-400">{t('Build 35 Expanded', 'বিল্ড ৩৫+ আপডেট')}</p>
                 </div>
                 <div>
-                  <p className="font-mono-num text-lg font-bold text-[#6D28D9] dark:text-[#36D1FF]">15 HD</p>
+                  <p className="font-mono-num text-lg font-bold text-[#6D28D9] dark:text-[#36D1FF]">{wallpaperCount} HD</p>
                   <p className="text-[#524670] dark:text-slate-400">{t('Video Wallpapers', 'ভিডিও ওয়ালপেপার')}</p>
                 </div>
                 <div>

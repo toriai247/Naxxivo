@@ -92,6 +92,7 @@ interface LiveWallpaperKeyboardCardProps {
   wallpaper: WallpaperItem;
   showKeyboard: boolean;
   compact?: boolean;
+  pauseVideo?: boolean;
   onExpand?: () => void;
   onCloseModal?: () => void;
 }
@@ -100,6 +101,7 @@ function LiveWallpaperKeyboardStage({
   wallpaper,
   showKeyboard,
   compact = true,
+  pauseVideo = false,
   onExpand,
   onCloseModal,
 }: LiveWallpaperKeyboardCardProps) {
@@ -113,7 +115,10 @@ function LiveWallpaperKeyboardStage({
   const [pressedKeyId, setPressedKeyId] = useState<string | null>(null);
   const [hintToast, setHintToast] = useState<string | null>(null);
   const [tapPulse, setTapPulse] = useState<KeyTapPulse | null>(null);
+  const [isVisible, setIsVisible] = useState(!compact);
 
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const timerRef = useRef<number | null>(null);
   const rowsWrapRef = useRef<HTMLDivElement | null>(null);
   const tapIdRef = useRef(1);
@@ -121,6 +126,48 @@ function LiveWallpaperKeyboardStage({
   useEffect(() => {
     setPresetKey(defaultPresetForWallpaper(wallpaper));
   }, [wallpaper]);
+
+  useEffect(() => {
+    if (!compact) {
+      setIsVisible(true);
+      return;
+    }
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setIsVisible(entry.isIntersecting);
+      },
+      {threshold: 0.12, rootMargin: '100px 0px'}
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [compact]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const syncPlayback = () => {
+      const hidden = typeof document !== 'undefined' && document.hidden;
+      const shouldPlay = !hidden && !pauseVideo && (!compact || isVisible);
+      if (shouldPlay) {
+        if (video.paused) {
+          video.play().catch(() => {});
+        }
+      } else if (!video.paused) {
+        video.pause();
+      }
+    };
+
+    syncPlayback();
+    document.addEventListener('visibilitychange', syncPlayback);
+    return () => document.removeEventListener('visibilitychange', syncPlayback);
+  }, [isVisible, pauseVideo, compact, wallpaper.videoUrl]);
 
   useEffect(() => {
     return () => {
@@ -286,7 +333,7 @@ function LiveWallpaperKeyboardStage({
   };
 
   return (
-    <div className="flex flex-col bg-[#080710]">
+    <div ref={stageRef} className="flex flex-col bg-[#080710]">
       {/* App Input Bar ABOVE keyboard (mirrors real Android app bar above 118% video keyboard) */}
       {showKeyboard && (
         <div
@@ -371,13 +418,14 @@ function LiveWallpaperKeyboardStage({
       {/* Full-bleed 118%-height Keyboard Aspect Container (crops left/right sides cleanly like phone) */}
       <div className="relative aspect-[10/9] w-full overflow-hidden bg-[#080612]">
         <video
+          ref={videoRef}
           src={wallpaper.videoUrl}
           poster={wallpaper.thumbnailUrl}
-          autoPlay
+          autoPlay={!compact}
           loop
           muted
           playsInline
-          preload="metadata"
+          preload={compact ? 'metadata' : 'auto'}
           className="h-full w-full object-cover object-center"
         />
 
@@ -438,11 +486,11 @@ function LiveWallpaperKeyboardStage({
                 type="button"
                 onClick={() => flashHint(t('EMO Toolbar', 'EMO টুলবার'))}
                 aria-label="Toolbar"
-                className={`flex shrink-0 items-center justify-center rounded-full backdrop-blur-[3px] cursor-pointer ${
+                className={`flex shrink-0 items-center justify-center rounded-full cursor-pointer ${
                   compact ? 'h-[22px] w-[22px]' : 'h-[28px] w-[28px]'
                 }`}
                 style={{
-                  backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.56),
+                  backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.62),
                   border: `1px solid ${borderColor}`,
                   color: wallpaper.keyTextColor,
                 }}
@@ -454,11 +502,11 @@ function LiveWallpaperKeyboardStage({
                 type="button"
                 onClick={() => flashHint(t('Jarvis Voice ready', 'জার্ভিস ভয়েস'))}
                 aria-label="Voice"
-                className={`flex shrink-0 items-center justify-center rounded-full backdrop-blur-[3px] cursor-pointer ${
+                className={`flex shrink-0 items-center justify-center rounded-full cursor-pointer ${
                   compact ? 'h-[22px] w-[22px]' : 'h-[28px] w-[28px]'
                 }`}
                 style={{
-                  backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.56),
+                  backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.62),
                   border: `1px solid ${borderColor}`,
                   color: wallpaper.keyTextColor,
                 }}
@@ -469,11 +517,11 @@ function LiveWallpaperKeyboardStage({
               <button
                 type="button"
                 onClick={() => flashHint(t('EMO Jarvis AI Compose', 'EMO জার্ভিস AI'))}
-                className={`flex shrink-0 items-center gap-0.5 rounded-full font-bold backdrop-blur-[3px] cursor-pointer ${
+                className={`flex shrink-0 items-center gap-0.5 rounded-full font-bold cursor-pointer ${
                   compact ? 'h-[22px] px-1.5 text-[9px]' : 'h-[28px] px-2.5 text-[11px]'
                 }`}
                 style={{
-                  backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.62),
+                  backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.68),
                   border: `1.2px solid ${wallpaper.accentColor}`,
                   color: '#FFFFFF',
                 }}
@@ -485,13 +533,13 @@ function LiveWallpaperKeyboardStage({
               <button
                 type="button"
                 onClick={() => flashHint(t('AFK Auto-Reply Mode', 'AFK অটো-রিপ্লাই'))}
-                className={`flex shrink-0 items-center rounded-full font-semibold backdrop-blur-[3px] cursor-pointer ${
+                className={`flex shrink-0 items-center rounded-full font-semibold cursor-pointer ${
                   compact ? 'h-[22px] px-1.5 text-[8.5px]' : 'h-[28px] px-2.5 text-[10.5px]'
                 }`}
                 style={{
-                  backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.54),
+                  backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.60),
                   border: `1px solid ${borderColor}`,
-                  color: 'rgba(255,255,255,0.78)',
+                  color: 'rgba(255,255,255,0.82)',
                 }}
               >
                 AFK
@@ -505,11 +553,11 @@ function LiveWallpaperKeyboardStage({
                     setCommitted((c) => (c ? `${c.trimEnd()} ` : '') + w + ' ');
                     setBuf('');
                   }}
-                  className={`flex shrink-0 items-center rounded-full font-medium backdrop-blur-[3px] whitespace-nowrap cursor-pointer ${
+                  className={`flex shrink-0 items-center rounded-full font-medium whitespace-nowrap cursor-pointer ${
                     compact ? 'h-[22px] px-2 text-[9px]' : 'h-[28px] px-3 text-[11px]'
                   }`}
                   style={{
-                    backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.62),
+                    backgroundColor: hexToRgba(wallpaper.keyTintColor, 0.66),
                     border: `1px solid ${borderColor}`,
                     color: wallpaper.keyTextColor,
                   }}
@@ -524,12 +572,14 @@ function LiveWallpaperKeyboardStage({
               ref={rowsWrapRef}
               className={`relative flex-1 flex flex-col ${compact ? 'gap-[3px]' : 'gap-1 sm:gap-1.5'}`}
             >
-              <KeyEffectsCanvas
-                kind={isNeon ? 'neon_pulse' : 'ripple'}
-                accentColor={wallpaper.accentColor}
-                intensity="normal"
-                pulse={tapPulse}
-              />
+              {(!compact || tapPulse !== null) && (
+                <KeyEffectsCanvas
+                  kind={isNeon ? 'neon_pulse' : 'ripple'}
+                  accentColor={wallpaper.accentColor}
+                  intensity="normal"
+                  pulse={tapPulse}
+                />
+              )}
 
               {rows.map((row, rowIdx) => (
                 <div
@@ -567,7 +617,7 @@ function LiveWallpaperKeyboardStage({
                           handleKeyPress(k, e.currentTarget);
                         }}
                         className={`relative flex h-full items-center justify-center font-semibold select-none transition-transform active:scale-95 cursor-pointer ${
-                          isClear ? '' : 'backdrop-blur-[3px]'
+                          compact || isClear ? '' : 'backdrop-blur-[2px]'
                         } ${
                           compact
                             ? k.type === 'space'
@@ -864,6 +914,7 @@ export function WallpapersPage() {
                   wallpaper={wp}
                   showKeyboard={showOverlay}
                   compact
+                  pauseVideo={Boolean(expandedItem)}
                   onExpand={() => setExpandedItem(wp)}
                 />
 

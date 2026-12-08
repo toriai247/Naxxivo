@@ -219,29 +219,13 @@ export function EmoCharacterCanvas({
     if (!ctx) return;
 
     let rafId = 0;
+    let isVisible = true;
+    let isPageActive = typeof document === 'undefined' ? true : !document.hidden;
     let lastTs = performance.now();
     let cssW = canvas.clientWidth || 300;
     let cssH = canvas.clientHeight || 200;
 
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      cssW = Math.max(64, rect.width || canvas.clientWidth || 300);
-      cssH = Math.max(64, rect.height || canvas.clientHeight || 200);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const targetW = Math.round(cssW * dpr);
-      const targetH = Math.round(cssH * dpr);
-      if (canvas.width !== targetW || canvas.height !== targetH) {
-        canvas.width = targetW;
-        canvas.height = targetH;
-      }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    resize();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
-    ro?.observe(canvas);
-
-    const tick = (now: number) => {
+    const renderFrame = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
       lastTs = now;
       const st = stateRef.current;
@@ -350,14 +334,80 @@ export function EmoCharacterCanvas({
         mood: activeMood,
         accentColor,
       });
+    };
 
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const tick = (now: number) => {
+      if (!isVisible || !isPageActive) {
+        rafId = 0;
+        return;
+      }
+      renderFrame(now);
       rafId = window.requestAnimationFrame(tick);
     };
 
-    rafId = window.requestAnimationFrame(tick);
+    const syncLoop = () => {
+      if (isVisible && isPageActive) {
+        if (!rafId) {
+          lastTs = performance.now();
+          rafId = window.requestAnimationFrame(tick);
+        }
+      } else {
+        stopLoop();
+      }
+    };
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      cssW = Math.max(64, rect.width || canvas.clientWidth || 300);
+      cssH = Math.max(64, rect.height || canvas.clientHeight || 200);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const targetW = Math.round(cssW * dpr);
+      const targetH = Math.round(cssH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderFrame(performance.now());
+    };
+
+    resize();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+    ro?.observe(canvas);
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              const entry = entries[0];
+              if (!entry) return;
+              isVisible = entry.isIntersecting;
+              syncLoop();
+            },
+            {threshold: 0.05, rootMargin: '80px'}
+          )
+        : null;
+    io?.observe(canvas);
+
+    const onVisibilityChange = () => {
+      isPageActive = !document.hidden;
+      syncLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    syncLoop();
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
       ro?.disconnect();
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [form, accentColor, forcedMood, forcedProp, scale]);
 
@@ -1302,8 +1352,13 @@ function drawVisorFace(
 
   ctx.save();
   if (glow) {
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 10;
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = color;
+    for (const s of [-1, 1]) {
+      drawOval(ctx, cx + s * eyeGap, cy - h * 0.02, eyeRx * 1.45, Math.max(eyeRx * 0.85, eyeRy * 1.28));
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
 
   if (blush) {

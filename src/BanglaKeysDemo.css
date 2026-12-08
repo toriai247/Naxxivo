@@ -365,7 +365,6 @@
 /* ---------- 9 Real KeyStyles from KeyboardView.kt ---------- */
 .style-glass .bk-key {
   background: var(--bk-key);
-  backdrop-filter: blur(5px);
   border: var(--bk-border-dp, 1px) solid var(--bk-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
@@ -431,10 +430,9 @@
 }
 
 .style-transparent .bk-key {
-  background: rgba(18, 22, 34, 0.22);
+  background: rgba(18, 22, 34, 0.24);
   border: 1.2px solid var(--bk-border, rgba(255, 255, 255, 0.45));
   box-shadow: none;
-  backdrop-filter: blur(2px);
 }
 
 .style-tile .bk-key:not(.bk-key-fn):not(.active) {

@@ -1,15 +1,15 @@
 {
   "siteName": "EMO Keys Hub",
-  "feedRevision": 41,
-  "updatedAt": "2026-12-08T11:05:00Z",
+  "feedRevision": 42,
+  "updatedAt": "2026-12-08T14:30:00Z",
   "latestBanner": {
     "id": "emo_v35_virtual_phone_wallpapers",
     "category": "update",
     "badge": "v3.5+",
-    "title": "Virtual Phone Bangla Keyboard + 15 Live Video Wallpapers",
-    "titleBn": "ভার্চুয়াল ফোনে বাংলা কিবোর্ড ও ১৫টি লাইভ ভিডিও ওয়ালপেপার!",
-    "subtitle": "Try Avro phonetic typing live across 26 Android themes in our Virtual Phone, or type directly over 15 looping HD video wallpapers synced via /wallpapers.json.",
-    "subtitleBn": "২৬টি অরিজিনাল থিমসহ ভার্চুয়াল ফোনে বাংলা টাইপ করুন, অথবা /wallpapers.json থেকে ১৫টি লাইভ ভিডিও ওয়ালপেপারের ওপর সরাসরি টাইপ করে দেখুন।",
+    "title": "Virtual Phone Bangla Keyboard + 33 Live Video Wallpapers",
+    "titleBn": "ভার্চুয়াল ফোনে বাংলা কিবোর্ড ও ৩৩টি লাইভ ভিডিও ওয়ালপেপার!",
+    "subtitle": "Try Avro phonetic typing live across 26 Android themes in our Virtual Phone, or type directly over 33 looping HD video wallpapers synced via /wallpapers.json.",
+    "subtitleBn": "২৬টি অরিজিনাল থিমসহ ভার্চুয়াল ফোনে বাংলা টাইপ করুন, অথবা /wallpapers.json থেকে ৩৩টি লাইভ ভিডিও ওয়ালপেপারের ওপর সরাসরি টাইপ করে দেখুন।",
     "ctaLabel": "Try Virtual Keyboard",
     "ctaLabelBn": "ভার্চুয়াল কিবোর্ড ট্রাই করুন",
     "url": "/try"
@@ -30,16 +30,16 @@
     },
     {
       "id": "upd_live_video_wallpapers",
-      "revision": 41,
+      "revision": 42,
       "category": "update",
       "versionTag": "HD LOOP",
       "isPinned": true,
       "publishedAt": "2026-12-08",
       "url": "/wallpapers",
-      "title": "Live Video Keyboard Wallpapers & Custom Key Styling (15 Loops)",
-      "titleBn": "লাইভ ভিডিও কিবোর্ড ওয়ালপেপার ও কাস্টম কী স্টাইলিং (১৫টি লুপ)",
-      "summary": "Browse and sync 15 muted H.264 looping keyboard wallpapers including Emerald Blade Gaze, Golden Sunset Mikey, Crimson Sun Blade, Jade Ink Eyes, Six Eyes Ice Glow, and Furina Kinetic Vibe via /wallpapers.json.",
-      "summaryBn": "Emerald Blade Gaze, Golden Sunset Mikey, Crimson Sun Blade, Jade Ink Eyes সহ ১৫টি হালকা HD ভিডিও ওয়ালপেপার এখন /wallpapers.json-এ।"
+      "title": "Live Video Keyboard Wallpapers & Custom Key Styling (33 Loops)",
+      "titleBn": "লাইভ ভিডিও কিবোর্ড ওয়ালপেপার ও কাস্টম কী স্টাইলিং (৩৩টি লুপ)",
+      "summary": "Added 18 new anime, AMOLED, neon & minimal live loops—including Itachi Blood Moon, Madara Infinite Moon, Sun Hashira Flame, Wisteria Violet Katana, and Violet Eclipse Blade—bringing /wallpapers.json to 33 HD loops.",
+      "summaryBn": "ইতাচি ব্লাড মুন, মাদারা ইনফিনিট মুন, সান হাশিরা ফ্লেম ও উইস্টেরিয়া ভায়োলেট কাতানাসহ নতুন ১৮টি ভিডিও যুক্ত হয়ে এখন মোট ৩৩টি HD লাইভ ওয়ালপেপার /wallpapers.json-এ।"
     },
     {
       "id": "feat_live_video_wallpapers",

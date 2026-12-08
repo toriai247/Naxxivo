@@ -81,6 +81,36 @@ export function KeyEffectsCanvas({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const itemsRef = useRef<ActiveFx[]>([]);
   const rafRef = useRef<number | null>(null);
+  const sizeRef = useRef<{w: number; h: number; dpr: number}>({w: 300, h: 180, dpr: 1});
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const updateSize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(10, rect.width || canvas.clientWidth || 300);
+      const h = Math.max(10, rect.height || canvas.clientHeight || 180);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      sizeRef.current = {w, h, dpr};
+      const targetW = Math.round(w * dpr);
+      const targetH = Math.round(h * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    updateSize();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateSize) : null;
+    ro?.observe(canvas);
+    return () => {
+      ro?.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     if (!pulse || kind === 'none' || intensity === 'off') return;
@@ -92,8 +122,8 @@ export function KeyEffectsCanvas({
       isAccent: pulse.isAccent,
       startMs: performance.now(),
     });
-    if (itemsRef.current.length > 16) {
-      itemsRef.current = itemsRef.current.slice(-16);
+    if (itemsRef.current.length > 12) {
+      itemsRef.current = itemsRef.current.slice(-12);
     }
 
     const canvas = canvasRef.current;
@@ -102,15 +132,7 @@ export function KeyEffectsCanvas({
     if (!ctx) return;
 
     const renderLoop = (now: number) => {
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(10, rect.width);
-      const h = Math.max(10, rect.height);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-      }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const {w, h} = sizeRef.current;
       ctx.clearRect(0, 0, w, h);
 
       const dur = INTENSITY_DURATION[intensity];
