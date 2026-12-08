@@ -49,15 +49,15 @@ export function OthersPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 space-y-14">
-      <header className="border-b border-slate-800/80 pb-8">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#22E58A]">
+      <header className="border-b border-purple-200/80 dark:border-purple-900/50 pb-8">
+        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#059669] dark:text-[#22E58A]">
           <Shield className="h-4 w-4" />
           <span>{t('Privacy Policy · Permissions · Domain FAQ', 'প্রাইভেসি পলিসি · পারমিশন · ডোমেইন FAQ')}</span>
         </div>
-        <h1 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold text-white">
+        <h1 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold text-[#1A1033] dark:text-white">
           {t('Privacy, Permissions & Helpful Notices', 'প্রাইভেসি, পারমিশন ও প্রয়োজনীয় তথ্য')}
         </h1>
-        <p className="mt-3 max-w-3xl text-base text-slate-300">
+        <p className="mt-3 max-w-3xl text-base text-[#4A3D6B] dark:text-slate-300">
           {t(
             'Transparent breakdown of EMO Keys zero-cloud typing policy, optional Android permissions, saved media paths, and Vercel feed configuration.',
             'EMO Keys-এর শূন্য-ক্লাউড প্রাইভেসি নীতি, ঐচ্ছিক অ্যান্ড্রয়েড পারমিশন, গ্যালারি ফোল্ডার ও Vercel ফিড সেটআপ গাইড।'
@@ -68,12 +68,12 @@ export function OthersPage() {
       {/* Privacy Policy Guarantee */}
       <section className="glass-panel rounded-2xl p-6 sm:p-8 space-y-4">
         <div className="flex items-center gap-2.5">
-          <Lock className="h-5 w-5 text-[#22E58A]" />
-          <h2 className="font-display text-xl font-bold text-white">
+          <Lock className="h-5 w-5 text-[#059669] dark:text-[#22E58A]" />
+          <h2 className="font-display text-xl font-bold text-[#1A1033] dark:text-white">
             {t('Privacy Guarantee (Zero Cloud Keylogging)', 'প্রাইভেসি গ্যারান্টি (কোনো কীলগিং নেই)')}
           </h2>
         </div>
-        <p className="text-sm leading-relaxed text-slate-300">
+        <p className="text-sm leading-relaxed text-[#4A3D6B] dark:text-slate-300">
           {t(
             'EMO Keys processes Bangla Avro, Probhat, English predictions, Copypad notes, and on-device stickers locally on your phone. We never upload your typed messages to any server, never sell analytics, and never display full-screen ad popups.',
             'বাংলা অভ্র, প্রভাত, ইংরেজি সাজেশন, কপিপ্যাড নোট ও অফলাইন স্টিকার সবকিছু আপনার ফোনেই প্রসেস হয়। কোনো টাইপ করা লেখা সার্ভারে আপলোড হয় না এবং বিরক্তিকর অ্যাড পপআপ নেই।'
@@ -83,19 +83,19 @@ export function OthersPage() {
 
       {/* Permissions Transparency */}
       <section className="space-y-4">
-        <h2 className="font-display text-xl font-bold text-white">
+        <h2 className="font-display text-xl font-bold text-[#1A1033] dark:text-white">
           {t('Permissions Transparency', 'পারমিশন স্বচ্ছতা')}
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {PERMISSIONS.map((p) => (
             <div key={p.perm} className="glass-panel rounded-xl p-5 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono-num text-xs font-bold text-[#36D1FF]">{p.perm}</span>
-                <span className="text-[11px] font-semibold text-slate-400">
+                <span className="font-mono-num text-xs font-bold text-[#6D28D9] dark:text-[#36D1FF]">{p.perm}</span>
+                <span className="text-[11px] font-semibold text-[#524670] dark:text-slate-400">
                   {t(p.requiredEn, p.requiredBn)}
                 </span>
               </div>
-              <p className="text-sm text-slate-300 leading-relaxed">
+              <p className="text-sm text-[#4A3D6B] dark:text-slate-300 leading-relaxed">
                 {t(p.purposeEn, p.purposeBn)}
               </p>
             </div>
@@ -105,23 +105,23 @@ export function OthersPage() {
 
       {/* Domain Settings Guide */}
       <section className="glass-panel rounded-2xl p-6 space-y-4">
-        <h2 className="font-display text-xl font-bold text-white">
+        <h2 className="font-display text-xl font-bold text-[#1A1033] dark:text-white">
           {t('Vercel Domain Settings for EMO Keys App', 'EMO Keys অ্যাপের জন্য Vercel ডোমেইন সেটিংস')}
         </h2>
-        <p className="text-sm text-slate-300 leading-relaxed">
+        <p className="text-sm text-[#4A3D6B] dark:text-slate-300 leading-relaxed">
           {t(
             'To connect the Android keyboard to this Vercel deployment, copy the feed URL below and paste it into EMO Control Center → Feed Domain:',
             'অ্যান্ড্রয়েড কিবোর্ডকে এই Vercel ওয়েবসাইটের সাথে যুক্ত করতে নিচের ফিড লিংকটি কপি করে EMO Control Center → Feed Domain-এ পেস্ট করুন:'
           )}
         </p>
         <div className="flex flex-wrap items-center gap-3">
-          <code className="rounded-lg border border-slate-800 bg-[#0B0F19] px-3.5 py-2 font-mono-num text-xs text-[#36D1FF]">
+          <code className="rounded-lg border border-purple-200 dark:border-purple-900/60 bg-[#F5F0FF] dark:bg-[#0D0A1B] px-3.5 py-2 font-mono-num text-xs text-[#6D28D9] dark:text-[#36D1FF]">
             {origin}/feed.json
           </code>
           <button
             type="button"
             onClick={copyFeedUrl}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#36D1FF] px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-[#62dcff] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#7C3AED] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#6D28D9] dark:bg-[#36D1FF] dark:text-slate-950 dark:hover:bg-[#62dcff] cursor-pointer"
           >
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? t('Copied', 'কপি হয়েছে') : t('Copy Feed URL', 'ফিড লিংক কপি')}
@@ -132,21 +132,21 @@ export function OthersPage() {
       {/* /feed.json "other" items */}
       {otherItems.length > 0 && (
         <section className="space-y-4">
-          <h2 className="font-display text-xl font-bold text-white">
+          <h2 className="font-display text-xl font-bold text-[#1A1033] dark:text-white">
             {t('Guides & FAQs from /feed.json', '/feed.json থেকে গাইড ও FAQ')}
           </h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {otherItems.map((item) => (
               <article key={item.id} id={item.id} className="glass-panel rounded-xl p-5">
-                <div className="flex items-center gap-2 text-xs text-slate-400">
-                  <span className="font-semibold text-[#36D1FF]">{item.versionTag || 'FAQ'}</span>
+                <div className="flex items-center gap-2 text-xs text-[#524670] dark:text-slate-400">
+                  <span className="font-semibold text-[#6D28D9] dark:text-[#36D1FF]">{item.versionTag || 'FAQ'}</span>
                   <span>·</span>
                   <time className="font-mono-num" dateTime={item.publishedAt}>{item.publishedAt}</time>
                 </div>
-                <h3 className="mt-1.5 font-display text-lg font-bold text-white">
+                <h3 className="mt-1.5 font-display text-lg font-bold text-[#1A1033] dark:text-white">
                   {t(item.title, item.titleBn)}
                 </h3>
-                <p className="mt-1.5 text-sm text-slate-300 leading-relaxed">
+                <p className="mt-1.5 text-sm text-[#4A3D6B] dark:text-slate-300 leading-relaxed">
                   {t(item.summary, item.summaryBn)}
                 </p>
               </article>

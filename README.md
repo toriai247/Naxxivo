@@ -1,78 +1,26 @@
-# EMO Keys Hub (`https://www.naxxivo.online`)
+# EMO Keys / BanglaKeys — Official Portal, Virtual Phone Demo & Live Wallpaper Hub
 
-Official portal and static JSON/asset hub for **BanglaKeys & EMO Keys** Android keyboard.
+Official web portal hosted on Vercel (`https://www.naxxivo.online`) serving bilingual web pages, a real-engine Virtual Phone Bangla keyboard playground, and static JSON feeds (`/feed.json`, `/stickers.json`, `/wallpapers.json`) for the EMO Keys Android keyboard.
 
-## Static Sync Endpoints (Vercel CDN + CORS Enabled)
+---
 
-- `/feed.json` — Live update banners, feature announcements, news, and changelog sync.
-- `/stickers.json` — Remote 512×512 transparent PNG & WebP sticker packs (`public/stickers/`).
-- `/wallpapers.json` — Live Keyboard Video Wallpapers manifest (`public/wallpapers/` & `public/wallpapers/thumbs/`).
-- `/wallpapers` — Interactive web gallery where visitors can filter categories and preview a simulated glass keyboard overlay directly on top of each muted looping `.mp4` wallpaper.
+## BanglaKeys Virtual Phone Demo
+
+Browser-embedded Virtual Phone built directly from the Android app's typing engine and visual themes:
+
+- **`src/data/keyboardPhonetic.ts`** — Exact port of `Phonetic.kt` (Avro-style Roman → Bangla lookup tables & conjunctive algorithm, e.g. `"khub"` → `"খুব"`, `"ami bangla"` → `"আমি বাংলা"`).
+- **`src/data/keyboardLayout.ts`** — Exact 4-row QWERTY weights and `bottomRow()` proportions from `Layouts.kt`.
+- **`src/data/keyboardThemes.ts`** — Authentic palette tokens for 8 real `KeyboardTheme.kt` styles (`Purple EMO`, `Blue EMO`, `System`, `Pixel Arcade`, `Grass Blocks`, `AMOLED`, `Neon Cyber`, `Sakura`) across `glass`, `flat`, `pixel`, `block`, and `neon` renderers.
+- **`src/components/VirtualPhoneKeyboard.tsx`** — Featured in the Home hero, dedicated `/try` playground, and reused as the interactive overlay inside `/wallpapers`.
 
 ---
 
 ## How to Add More Live Wallpaper Videos
 
-Follow these steps to add a new compressed looping `.mp4` wallpaper to `public/wallpapers/` and register it in `public/wallpapers.json` so both the website and EMO Keys Android app pick it up automatically:
-
-### 1. Compress the Source Video (Target 1–3 MB, No Audio, Seamless Loop)
-
-Use `ffmpeg` to encode a 1280×720 H.264 MP4 with no audio stream and `faststart` metadata so Android MediaCodec / ExoPlayer and mobile browsers start playback instantly:
-
-```bash
-ffmpeg -y -i input-source.mp4 \
-  -t 6 \
-  -vf "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,format=yuv420p" \
-  -c:v libx264 -profile:v high -level 4.0 -preset medium -crf 23 \
-  -maxrate 2500k -bufsize 5000k -g 30 -an -movflags +faststart \
-  public/wallpapers/your-wallpaper-slug.mp4
-```
-
-### 2. Generate a Fast WebP Thumbnail
-
-Extract frame 1 (or a clean midpoint frame) as a lightweight `800×450` WebP poster thumbnail inside `public/wallpapers/thumbs/`:
-
-```bash
-ffmpeg -y -ss 00:00:01 -i public/wallpapers/your-wallpaper-slug.mp4 \
-  -vframes 1 -vf "scale=800:450:flags=lanczos" -c:v libwebp -quality 84 \
-  public/wallpapers/thumbs/your-wallpaper-slug.webp
-```
-
-### 3. Register the Entry in `public/wallpapers.json`
-
-Check the MP4 file size in kilobytes (`du -k public/wallpapers/your-wallpaper-slug.mp4`) and add a new object to the `"wallpapers"` array in `public/wallpapers.json`:
-
-```json
-{
-  "id": "your_wallpaper_slug",
-  "title": "Your Wallpaper Title",
-  "titleBn": "বাংলা শিরোনাম",
-  "category": "anime",
-  "videoUrl": "/wallpapers/your-wallpaper-slug.mp4",
-  "thumbnailUrl": "/wallpapers/thumbs/your-wallpaper-slug.webp",
-  "durationSec": 6,
-  "fileSizeKb": 1850,
-  "accentColor": "#C832FF",
-  "secondaryColor": "#FF2E54",
-  "keyTintColor": "#1A1226",
-  "keyTextColor": "#F8F3FF",
-  "recommendedKeyStyle": "glass_neon",
-  "recommendedKeyOpacity": 0.42,
-  "recommendedDimOpacity": 0.25,
-  "isNew": true
-}
-```
-
-Supported `category` values: `"anime"`, `"neon"`, `"amoled"`, `"nature"`, `"minimal"`.
-Supported `recommendedKeyStyle` values: `"glass_neon"`, `"amoled_outline"`, `"frosted_soft"`, `"minimal_matte"`.
-
----
-
-## Development
-
-```bash
-npm install
-npm run dev
-npm run lint
-npm run build
-```
+1. Compress your muted looping video to H.264 `.mp4` (`yuv420p`, `-an`, `-movflags +faststart`, target 1–3 MB) and create a `.webp` poster thumbnail:
+   ```bash
+   ffmpeg -y -i input.mp4 -an -c:v libx264 -pix_fmt yuv420p -crf 25 -preset medium -movflags +faststart -vf "scale='min(1080,iw)':-2" public/wallpapers/my-wallpaper.mp4
+   ffmpeg -y -i public/wallpapers/my-wallpaper.mp4 -frames:v 1 -c:v libwebp -q:v 82 public/wallpapers/thumbs/my-wallpaper.webp
+   ```
+2. Register the new wallpaper object inside `public/wallpapers.json` with its matching `accentColor`, `secondaryColor`, `keyTintColor`, `keyTextColor`, `recommendedKeyStyle` (`glass_neon`, `amoled_outline`, `frosted_soft`, or `minimal_matte`), `recommendedKeyOpacity`, and `recommendedDimOpacity`.
+3. Every entry registered in `public/wallpapers.json` automatically appears on `/wallpapers` with interactive original-layout Bangla/English typing over the video loop and syncs to the Android keyboard app.

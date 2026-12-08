@@ -44,29 +44,29 @@ const STEPS = [
     titleEn: 'Activate Jarvis Voice, Secret AES Vault & Vercel Feed URL',
     titleBn: 'Jarvis ভয়েস, সিক্রেট AES ভল্ট ও নতুন ডোমেইন সিঙ্ক',
     bodyEn:
-      'Open EMO Control Center to configure optional Microphone ("Hey EMO" Barge-In), Secret AES Vault contacts, and Web Feed Settings—paste this Vercel domain anytime to sync /feed.json and /stickers.json.',
+      'Open EMO Control Center to configure optional Microphone ("Hey EMO" Barge-In), Secret AES Vault contacts, and Web Feed Settings—paste this Vercel domain anytime to sync /feed.json, /stickers.json, and /wallpapers.json.',
     bodyBn:
-      'EMO Control Center থেকে ভয়েস, সিক্রেট AES কন্টাক্ট এবং Web Feed Settings-এ আপনার নতুন Vercel ডোমেইন সেট করে /feed.json ও /stickers.json সিঙ্ক করুন।',
+      'EMO Control Center থেকে ভয়েস, সিক্রেট AES কন্টাক্ট এবং Web Feed Settings-এ আপনার নতুন Vercel ডোমেইন সেট করে /feed.json, /stickers.json ও /wallpapers.json সিঙ্ক করুন।',
   },
 ];
 
 export function HowToUsePage() {
   const {t} = usePortal();
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://your-vercel-domain.vercel.app';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.naxxivo.online';
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 space-y-14">
-      <header className="border-b border-slate-800/80 pb-8">
-        <p className="text-xs font-semibold tracking-wider text-[#36D1FF] uppercase">
+      <header className="border-b border-purple-200/80 dark:border-purple-900/50 pb-8">
+        <p className="text-xs font-semibold tracking-wider text-[#6D28D9] dark:text-[#36D1FF] uppercase">
           {t('Step-by-Step Guide', 'ধাপে ধাপে ব্যবহারবিধি')}
         </p>
-        <h1 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold text-white">
+        <h1 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold text-[#1A1033] dark:text-white">
           {t('How to Use EMO Keys Like a Pro', 'সহজে EMO Keys ব্যবহার করার নিয়ম')}
         </h1>
-        <p className="mt-3 max-w-3xl text-base text-slate-300">
+        <p className="mt-3 max-w-3xl text-base text-[#4A3D6B] dark:text-slate-300">
           {t(
-            'Get up and running in 30 seconds: Bangla/English typing, Anime Stickers, TikTok HD saving, 9 living themes, and Jarvis Barge-In voice.',
-            '৩০ সেকেন্ডে সেটআপ থেকে শুরু করে অ্যানিমে স্টিকার, TikTok HD সেভার, ৯টি থিম ও জার্ভিস ভয়েস ব্যবহারের সম্পূর্ণ গাইড।'
+            'Get up and running in 30 seconds: Bangla/English typing, Anime Stickers, Live Video Wallpapers, TikTok HD saving, 9 living themes, and Jarvis Barge-In voice.',
+            '৩০ সেকেন্ডে সেটআপ থেকে শুরু করে অ্যানিমে স্টিকার, লাইভ ভিডিও ওয়ালপেপার, TikTok HD সেভার, ৯টি থিম ও জার্ভিস ভয়েস ব্যবহারের সম্পূর্ণ গাইড।'
           )}
         </p>
       </header>
@@ -75,11 +75,11 @@ export function HowToUsePage() {
         <div className="lg:col-span-7 space-y-5">
           {STEPS.map((st) => (
             <article key={st.num} className="glass-panel rounded-2xl p-6">
-              <span className="font-mono-num text-xs font-bold text-[#36D1FF]">STEP {st.num}</span>
-              <h2 className="mt-1.5 font-display text-lg font-bold text-white">
+              <span className="font-mono-num text-xs font-bold text-[#6D28D9] dark:text-[#36D1FF]">STEP {st.num}</span>
+              <h2 className="mt-1.5 font-display text-lg font-bold text-[#1A1033] dark:text-white">
                 {t(st.titleEn, st.titleBn)}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-300">
+              <p className="mt-2 text-sm leading-relaxed text-[#4A3D6B] dark:text-slate-300">
                 {t(st.bodyEn, st.bodyBn)}
               </p>
             </article>
@@ -90,23 +90,26 @@ export function HowToUsePage() {
           <InteractiveKeyboardPreview />
 
           <div className="glass-panel rounded-2xl p-5 space-y-3">
-            <h3 className="font-display text-base font-bold text-white">
+            <h3 className="font-display text-base font-bold text-[#1A1033] dark:text-white">
               {t('Android Feed Sync URL', 'অ্যান্ড্রয়েড ফিড সিঙ্ক লিংক')}
             </h3>
-            <p className="text-xs leading-relaxed text-slate-400">
+            <p className="text-xs leading-relaxed text-[#524670] dark:text-slate-400">
               {t(
                 'Paste this domain inside EMO Keys → Control Center → Web Feed Settings:',
                 'EMO Keys → Control Center → Web Feed Settings-এ নিচের লিংকটি ব্যবহার করুন:'
               )}
             </p>
-            <code className="block rounded-lg border border-slate-800 bg-[#0B0F19] px-3 py-2 font-mono-num text-xs text-[#36D1FF] break-all">
+            <code className="block rounded-lg border border-purple-200 dark:border-purple-900/60 bg-[#F5F0FF] dark:bg-[#0D0A1B] px-3 py-2 font-mono-num text-xs text-[#6D28D9] dark:text-[#36D1FF] break-all">
               {origin}/feed.json
             </code>
-            <div className="pt-1 flex gap-3 text-xs">
-              <Link to="/stickers" className="font-semibold text-[#7C5CFF] hover:underline">
+            <div className="pt-1 flex flex-wrap gap-3 text-xs">
+              <Link to="/try" className="font-semibold text-[#6D28D9] dark:text-[#36D1FF] hover:underline">
+                {t('Try Virtual Phone →', 'ভার্চুয়াল ফোন →')}
+              </Link>
+              <Link to="/stickers" className="font-semibold text-[#7C3AED] dark:text-[#A78BFA] hover:underline">
                 {t('Open Stickers →', 'স্টিকার দেখুন →')}
               </Link>
-              <Link to="/others" className="font-semibold text-[#36D1FF] hover:underline">
+              <Link to="/others" className="font-semibold text-[#0284C7] dark:text-[#36D1FF] hover:underline">
                 {t('Permissions FAQ →', 'পারমিশন FAQ →')}
               </Link>
             </div>

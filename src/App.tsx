@@ -10,6 +10,7 @@ import {JarvisPage} from './pages/JarvisPage';
 import {NewsPage} from './pages/NewsPage';
 import {OthersPage} from './pages/OthersPage';
 import {StickersPage} from './pages/StickersPage';
+import {TryKeyboardPage} from './pages/TryKeyboardPage';
 import {UpdatePage} from './pages/UpdatePage';
 import {VsPage} from './pages/VsPage';
 import {WallpapersPage} from './pages/WallpapersPage';
@@ -34,11 +35,12 @@ export default function App() {
     <PortalProvider>
       <BrowserRouter>
         <ScrollToTop />
-        <div className="emo-grid-bg min-h-screen flex flex-col bg-[#0B0F19] text-[#F1F5F9]">
+        <div className="emo-grid-bg min-h-screen flex flex-col bg-[#F7F4FF] text-[#1A1033] dark:bg-[#0B0914] dark:text-[#F5F3FF] transition-colors duration-200">
           <Navbar />
           <main className="flex-1">
             <Routes>
               <Route path="/" element={<HomePage />} />
+              <Route path="/try" element={<TryKeyboardPage />} />
               <Route path="/features" element={<FeaturesPage />} />
               <Route path="/update" element={<UpdatePage />} />
               <Route path="/news" element={<NewsPage />} />

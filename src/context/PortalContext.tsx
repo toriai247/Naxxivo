@@ -8,11 +8,16 @@ interface EndpointCheck {
   checkedAt: string;
 }
 
+export type UiTheme = 'light' | 'dark';
+
 interface PortalContextValue {
   lang: Lang;
   setLang: (lang: Lang) => void;
   toggleLang: () => void;
   t: (en: string, bn?: string) => string;
+  uiTheme: UiTheme;
+  setUiTheme: (theme: UiTheme) => void;
+  toggleUiTheme: () => void;
   feed: FeedData | null;
   feedLoading: boolean;
   feedError: string | null;
@@ -33,6 +38,7 @@ interface PortalContextValue {
 const PortalContext = createContext<PortalContextValue | undefined>(undefined);
 
 const LANG_KEY = 'emo_keys_lang_v1';
+const UI_THEME_KEY = 'emo_keys_ui_theme_v1';
 const FEED_CACHE_KEY = 'emo_keys_feed_cache_v37';
 const STICKERS_CACHE_KEY = 'emo_keys_stickers_cache_v2';
 const WALLPAPERS_CACHE_KEY = 'emo_keys_wallpapers_cache_v1';
@@ -43,6 +49,14 @@ export function PortalProvider({children}: {children: React.ReactNode}) {
       return localStorage.getItem(LANG_KEY) === 'bn' ? 'bn' : 'en';
     } catch {
       return 'en';
+    }
+  });
+
+  const [uiTheme, setUiThemeState] = useState<UiTheme>(() => {
+    try {
+      return localStorage.getItem(UI_THEME_KEY) === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
     }
   });
 
@@ -76,6 +90,32 @@ export function PortalProvider({children}: {children: React.ReactNode}) {
   const toggleLang = useCallback(() => {
     setLang(lang === 'en' ? 'bn' : 'en');
   }, [lang, setLang]);
+
+  const setUiTheme = useCallback((next: UiTheme) => {
+    setUiThemeState(next);
+    try {
+      localStorage.setItem(UI_THEME_KEY, next);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const toggleUiTheme = useCallback(() => {
+    setUiTheme(uiTheme === 'light' ? 'dark' : 'light');
+  }, [uiTheme, setUiTheme]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (uiTheme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', uiTheme === 'dark' ? '#0B0914' : '#F5F0FF');
+    }
+  }, [uiTheme]);
 
   const t = useCallback(
     (en: string, bn?: string) => {
@@ -240,6 +280,9 @@ export function PortalProvider({children}: {children: React.ReactNode}) {
         setLang,
         toggleLang,
         t,
+        uiTheme,
+        setUiTheme,
+        toggleUiTheme,
         feed,
         feedLoading,
         feedError,

@@ -1,17 +1,32 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
-    --emo-bg: #0B0F19;
-    --emo-surface: #111827;
-    --emo-surface-2: #162033;
-    --emo-border: rgba(148, 163, 184, 0.14);
-    --emo-cyan: #36D1FF;
-    --emo-purple: #7C5CFF;
-    --emo-mint: #22E58A;
+    --emo-bg: #F7F4FF;
+    --emo-surface: #FFFFFF;
+    --emo-surface-2: #EFEAFF;
+    --emo-border: rgba(109, 40, 217, 0.14);
+    --emo-ink: #1A1033;
+    --emo-muted: #524670;
+    --emo-cyan: #0284C7;
+    --emo-purple: #7C3AED;
+    --emo-mint: #059669;
     --font-display: 'Bricolage Grotesque', 'Hind Siliguri', system-ui, sans-serif;
     --font-body: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  .dark {
+    --emo-bg: #0B0914;
+    --emo-surface: #141026;
+    --emo-surface-2: #1B1533;
+    --emo-border: rgba(167, 139, 250, 0.18);
+    --emo-ink: #F5F3FF;
+    --emo-muted: #B8AED2;
+    --emo-cyan: #36D1FF;
+    --emo-purple: #7C5CFF;
+    --emo-mint: #22E58A;
   }
 
   html {
@@ -31,29 +46,54 @@
 
 .emo-grid-bg {
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(124, 92, 255, 0.14), transparent 36%),
-    radial-gradient(circle at 82% 18%, rgba(54, 209, 255, 0.12), transparent 38%),
-    linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+    radial-gradient(circle at 16% 10%, rgba(124, 58, 237, 0.11), transparent 38%),
+    radial-gradient(circle at 84% 16%, rgba(196, 181, 253, 0.24), transparent 40%),
+    linear-gradient(to right, rgba(109, 40, 217, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(109, 40, 217, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+.dark .emo-grid-bg {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(124, 92, 255, 0.17), transparent 38%),
+    radial-gradient(circle at 82% 18%, rgba(54, 209, 255, 0.11), transparent 38%),
+    linear-gradient(to right, rgba(167, 139, 250, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(167, 139, 250, 0.045) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
 }
 
 .glass-panel {
-  background: rgba(17, 24, 39, 0.78);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(109, 40, 217, 0.14);
+  box-shadow: 0 14px 34px -22px rgba(91, 33, 182, 0.22);
+}
+
+.dark .glass-panel {
+  background: rgba(20, 16, 38, 0.82);
+  border: 1px solid rgba(167, 139, 250, 0.18);
+  box-shadow: 0 18px 36px -24px rgba(0, 0, 0, 0.65);
 }
 
 .sticker-checkerboard {
-  background-color: #0f1626;
+  background-color: #F2ECFF;
   background-image:
-    linear-gradient(45deg, rgba(148, 163, 184, 0.08) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(148, 163, 184, 0.08) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.08) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.08) 75%);
+    linear-gradient(45deg, rgba(124, 58, 237, 0.09) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(124, 58, 237, 0.09) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(124, 58, 237, 0.09) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(124, 58, 237, 0.09) 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.dark .sticker-checkerboard {
+  background-color: #0f1021;
+  background-image:
+    linear-gradient(45deg, rgba(167, 139, 250, 0.1) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(167, 139, 250, 0.1) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(167, 139, 250, 0.1) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(167, 139, 250, 0.1) 75%);
 }
 
 @keyframes floatSlow {
