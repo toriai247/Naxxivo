@@ -464,3 +464,231 @@ export const COMPARISON_ROWS = [
     emoBn: '১০০% অফলাইন + পাসওয়ার্ড সুরক্ষা + PerfRecorder',
   },
 ];
+
+export type ComingSoonWallpaperMotif =
+  | 'NEON_GRID'
+  | 'SAKURA_PETALS'
+  | 'AURORA_WAVES'
+  | 'STARFIELD'
+  | 'MATRIX_RAIN';
+
+export interface ComingSoonThemeDemo {
+  id: string;
+  chipEn: string;
+  chipBn: string;
+  promptEn: string;
+  promptBn: string;
+  themeTitle: string;
+  emoji: string;
+  motif: ComingSoonWallpaperMotif;
+  keyStyleLabel: 'GLASS' | 'NEON' | 'THREED' | 'PIXEL' | 'TRANSPARENT';
+  pressFxLabel: 'STAR_SPARK' | 'NEON_PULSE' | 'CLOUD_POP' | 'RIPPLE' | 'GLOW';
+  spacingLabel: 'Compact' | 'Balanced' | 'Spacious';
+  bgTop: string;
+  bgBottom: string;
+  primaryFx: string;
+  secondaryFx: string;
+  keyFill: string;
+  fnFill: string;
+  keyBorder: string;
+  keyText: string;
+  accent: string;
+}
+
+export const COMING_SOON_THEME_DEMOS: ComingSoonThemeDemo[] = [
+  {
+    id: 'cyber_neon',
+    chipEn: 'Cyber Neon Rain',
+    chipBn: 'সাইবার নিয়ন রেইন',
+    promptEn: 'Cyberpunk neon grid with glowing cyan glass keys, star sparks, compact spacing & dark violet backdrop',
+    promptBn: 'ডার্ক ভায়োলেট ব্যাকগ্রাউন্ডে সাইবারপঙ্ক নিয়ন গ্রিড, গ্লোয়িং সায়ান গ্লাস কী ও স্টার স্পার্ক ইফেক্ট',
+    themeTitle: 'Cyber Neon Horizon',
+    emoji: '⚡',
+    motif: 'NEON_GRID',
+    keyStyleLabel: 'NEON',
+    pressFxLabel: 'NEON_PULSE',
+    spacingLabel: 'Compact',
+    bgTop: '#0E0724',
+    bgBottom: '#1B0B3B',
+    primaryFx: '#36D1FF',
+    secondaryFx: '#C084FC',
+    keyFill: 'rgba(20, 18, 48, 0.72)',
+    fnFill: 'rgba(54, 209, 255, 0.18)',
+    keyBorder: '#36D1FF',
+    keyText: '#ECFEFF',
+    accent: '#36D1FF',
+  },
+  {
+    id: 'sakura_pastel',
+    chipEn: 'Sakura Breeze',
+    chipBn: 'প্যাস্টেল সাকুরা',
+    promptEn: 'মিষ্টি প্যাস্টেল সাকুরা থিম, গোল নরম 3D কী, আর হালকা পাপড়ি অ্যানিমেশন',
+    promptBn: 'মিষ্টি প্যাস্টেল সাকুরা থিম, গোল নরম ৩ডি কী এবং হালকা পাপড়ি পড়ার অ্যানিমেশন',
+    themeTitle: 'Sakura Petal Breeze',
+    emoji: '🌸',
+    motif: 'SAKURA_PETALS',
+    keyStyleLabel: 'THREED',
+    pressFxLabel: 'CLOUD_POP',
+    spacingLabel: 'Spacious',
+    bgTop: '#2E1437',
+    bgBottom: '#4A1942',
+    primaryFx: '#F472B6',
+    secondaryFx: '#FBCFE8',
+    keyFill: 'rgba(255, 241, 247, 0.18)',
+    fnFill: 'rgba(244, 114, 182, 0.28)',
+    keyBorder: 'rgba(251, 207, 232, 0.45)',
+    keyText: '#FFF1F7',
+    accent: '#F472B6',
+  },
+  {
+    id: 'aurora_glass',
+    chipEn: 'Aurora Waves',
+    chipBn: 'অরোরা ওয়েভস',
+    promptEn: 'Smooth emerald & purple aurora waves with frosted translucent glass keys and ripple touch glow',
+    promptBn: 'সবুজ ও বেগুনি অরোরা ওয়েভসের ওপর ট্রান্সলুসেন্ট ফ্রস্টেড গ্লাস কী এবং রিপল টাচ গ্লো',
+    themeTitle: 'Northern Aurora Glass',
+    emoji: '🌌',
+    motif: 'AURORA_WAVES',
+    keyStyleLabel: 'GLASS',
+    pressFxLabel: 'RIPPLE',
+    spacingLabel: 'Balanced',
+    bgTop: '#071422',
+    bgBottom: '#181038',
+    primaryFx: '#22E58A',
+    secondaryFx: '#7C5CFF',
+    keyFill: 'rgba(255, 255, 255, 0.12)',
+    fnFill: 'rgba(124, 92, 255, 0.28)',
+    keyBorder: 'rgba(255, 255, 255, 0.26)',
+    keyText: '#F0FDFA',
+    accent: '#22E58A',
+  },
+  {
+    id: 'midnight_starfield',
+    chipEn: 'Numi Starfield',
+    chipBn: 'নুমি স্টারফিল্ড',
+    promptEn: 'Deep midnight sky with twinkling gold stars, translucent keys, star spark taps & Numi Star companion',
+    promptBn: 'গভীর রাতের আকাশে ঝলমলে সোনালি তারা, স্বচ্ছ কী ও প্রতি ট্যাপে স্টার স্পার্ক',
+    themeTitle: 'Midnight Numi Sky',
+    emoji: '✨',
+    motif: 'STARFIELD',
+    keyStyleLabel: 'TRANSPARENT',
+    pressFxLabel: 'STAR_SPARK',
+    spacingLabel: 'Balanced',
+    bgTop: '#080618',
+    bgBottom: '#1A113A',
+    primaryFx: '#FBBF24',
+    secondaryFx: '#A78BFA',
+    keyFill: 'rgba(24, 18, 52, 0.48)',
+    fnFill: 'rgba(251, 191, 36, 0.20)',
+    keyBorder: 'rgba(251, 191, 36, 0.48)',
+    keyText: '#FEFCE8',
+    accent: '#FBBF24',
+  },
+  {
+    id: 'retro_matrix',
+    chipEn: 'Retro Matrix Pixel',
+    chipBn: 'রেট্রো ম্যাট্রিক্স পিক্সেল',
+    promptEn: 'Emerald hacker matrix rain with crisp pixel keycaps, monospace font, and green glow sparks',
+    promptBn: 'সবুজ হ্যাকার ম্যাট্রিক্স রেইন ব্যাকগ্রাউন্ড, পিক্সেল কীক্যাপ ও নিয়ন গ্লো স্পার্ক',
+    themeTitle: 'Matrix Arcade Terminal',
+    emoji: '🟩',
+    motif: 'MATRIX_RAIN',
+    keyStyleLabel: 'PIXEL',
+    pressFxLabel: 'GLOW',
+    spacingLabel: 'Compact',
+    bgTop: '#03120B',
+    bgBottom: '#071E12',
+    primaryFx: '#22E58A',
+    secondaryFx: '#10B981',
+    keyFill: 'rgba(6, 38, 22, 0.85)',
+    fnFill: 'rgba(34, 229, 138, 0.22)',
+    keyBorder: '#22E58A',
+    keyText: '#DCFCE7',
+    accent: '#22E58A',
+  },
+];
+
+export const UPCOMING_AI_THEME_UPDATE = {
+  targetVersion: 'v3.6 Upcoming',
+  badgeEn: 'COMING SOON',
+  badgeBn: 'শীঘ্রই আসছে',
+  titleEn: 'AI Theme Generator — Full Keyboard Customization Studio',
+  titleBn: 'AI থিম জেনারেটর — সম্পূর্ণ কিবোর্ড কাস্টমাইজেশন স্টুডিও',
+  subtitleEn:
+    'Describe any dream keyboard in plain English, Bangla, or Banglish—EMO Keys turns your words into a live-animated theme complete with palette, keycaps, press animations, procedural canvas wallpaper, icons, and spacing.',
+  subtitleBn:
+    'বাংলা, বাংলিশ বা ইংরেজিতে আপনার পছন্দের থিমের বর্ণনা লিখুন—EMO Keys স্বয়ংক্রিয়ভাবে কালার প্যালেট, কী-স্টাইল, টাচ অ্যানিমেশন, অ্যানিমেটেড ক্যানভাস ওয়ালপেপার, আইকন ও স্পেসিং তৈরি করে দেবে।',
+  highlights: [
+    {
+      titleEn: 'Two Instant Entry Points',
+      titleBn: 'দুই জায়গা থেকেই ওপেন',
+      descEn:
+        'Launch from the top Studio banner in the Themes tab or directly from the new AI Theme tile inside your keyboard quick drawer.',
+      descBn:
+        'Themes ট্যাবের টপ স্টুডিও কার্ড অথবা কিবোর্ডের কুইক টুল ড্রয়ারের নতুন AI Theme বাটন থেকে সরাসরি চালু করা যাবে।',
+    },
+    {
+      titleEn: 'Procedural Animated Canvas Wallpapers',
+      titleBn: 'লো-ব্যাটারি লাইভ ক্যানভাস ওয়ালপেপার',
+      descEn:
+        'Generates lightweight Aurora Waves, Neon Grids, Starfields, Floating Bokeh, Sakura Petals, Matrix Rain & EMO Halos on Canvas—zero APK bloat.',
+      descBn:
+        'ভারী ছবি ছাড়াই Aurora Waves, Neon Grid, Starfield, Bokeh, Sakura Petals ও Matrix Rain ক্যানভাসে স্মুথ ও লো-ব্যাটারি অ্যানিমেশন।',
+    },
+    {
+      titleEn: 'AI Refine + Manual Studio',
+      titleBn: 'ফলো-আপ AI এডিট ও ম্যানুয়াল স্লাইডার',
+      descEn:
+        'Tweak generated themes with follow-up prompts ("make keys glassier & slower sparkles") or fine-tune every color, radius, opacity & spacing slider.',
+      descBn:
+        'তৈরি হওয়া থিম আবার লিখে বদলান ("কী আরও গ্লাসি ও ডার্ক করো") অথবা ম্যানুয়াল স্লাইডারে রঙ, রেডিয়াস, অপাসিটি ও স্পেসিং এডিট করুন।',
+    },
+    {
+      titleEn: 'Multi-Theme 2-Column Library',
+      titleBn: '২-কলাম মাল্টি-থিম সেভিং',
+      descEn:
+        'Save unlimited named AI themes with emoji badges, filter by AI Themes in the 2-column grid, duplicate, rename, or switch anytime.',
+      descBn:
+        'নাম ও ইমোজি দিয়ে একাধিক AI থিম সেভ করুন, ২-কলাম গ্রিড থেকে যেকোনো সময় এডিট, ডুপ্লিকেট বা অ্যাপ্লাই করুন।',
+    },
+  ],
+  vocabLayers: [
+    {
+      nameEn: 'Palette & WCAG Contrast Guard',
+      nameBn: 'কালার প্যালেট ও কন্ট্রাস্ট সুরক্ষা',
+      detailEn: 'Auto-balances gradients, key fills, borders, popups & text legibility.',
+      detailBn: 'ব্যাকগ্রাউন্ড গ্র্যাডিয়েন্ট, কী-কালার, বর্ডার ও লেখার স্পষ্টতা অটো ঠিক রাখে।',
+    },
+    {
+      nameEn: '8 Keycap Materials & Geometry',
+      nameBn: '৮ ধরনের কীক্যাপ ম্যাটেরিয়াল',
+      detailEn: 'GLASS, NEON, THREED, PIXEL, BLOCK, TRANSPARENT, GRADIENT & FLAT with radius/shadow control.',
+      detailBn: 'GLASS, NEON, 3D, PIXEL, BLOCK, TRANSPARENT ও GRADIENT স্টাইল ও রেডিয়াস কন্ট্রোল।',
+    },
+    {
+      nameEn: '6 Press & Idle Animations',
+      nameBn: '৬টি টাচ ও আইডল অ্যানিমেশন',
+      detailEn: 'RIPPLE, GLOW, FLASH, STAR_SPARK, NEON_PULSE & CLOUD_POP press effects.',
+      detailBn: 'RIPPLE, GLOW, FLASH, STAR_SPARK, NEON_PULSE ও CLOUD_POP কী-প্রেস ইফেক্ট।',
+    },
+    {
+      nameEn: '7 Procedural Wallpaper Motifs',
+      nameBn: '৭টি প্রসিডিউরাল ক্যানভাস মোটিফ',
+      detailEn: 'Aurora Waves, Neon Grid, Starfield, Bokeh, Sakura Petals, Matrix Rain & EMO Halo.',
+      detailBn: 'অরোরা, নিয়ন গ্রিড, স্টারফিল্ড, বোকেহ, সাকুরা, ম্যাট্রিক্স ও ইমো হ্যালো।',
+    },
+    {
+      nameEn: 'Icon Strip & EMO Pairing',
+      nameBn: 'আইকন স্ট্রিপ ও EMO পেয়ারিং',
+      detailEn: 'Tints quick-action icons, badge accents & optionally pairs an EMO companion form.',
+      detailBn: 'টুলবার আইকন কালার, ব্যাজ অ্যাকসেন্ট ও পছন্দের EMO ক্যারেক্টার পেয়ার করে।',
+    },
+    {
+      nameEn: 'Safe Layout & Proportions',
+      nameBn: 'কিবোর্ড হাইট ও স্পেসিং কন্ট্রোল',
+      detailEn: 'Optional height (85–125%), Compact / Balanced / Spacious spacing, icon & label scales.',
+      detailBn: 'ঐচ্ছিক হাইট (৮৫–১২৫%), Compact/Balanced/Spacious স্পেসিং ও স্কেল অপশন।',
+    },
+  ],
+};
+

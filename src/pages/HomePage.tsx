@@ -11,6 +11,7 @@ import {
   Smile,
   Smartphone,
   Sparkles,
+  Wand2,
 } from 'lucide-react';
 import {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
@@ -36,7 +37,7 @@ const DEFAULT_APK: ApkReleaseInfo = {
 export function HomePage() {
   const {t, feed, feedLoading, wallpapersManifest} = usePortal();
   const banner = feed?.latestBanner;
-  const wallpaperCount = wallpapersManifest?.wallpapers.length ?? 33;
+  const wallpaperCount = wallpapersManifest?.wallpapers.length ?? 37;
   const [apkInfo, setApkInfo] = useState<ApkReleaseInfo>(DEFAULT_APK);
   const [apkStarted, setApkStarted] = useState(false);
 
@@ -274,6 +275,38 @@ export function HomePage() {
               </Link>
             );
           })}
+        </div>
+      </section>
+
+      {/* Upcoming Major Update Teaser */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="glass-panel flex flex-col md:flex-row md:items-center justify-between gap-5 rounded-2xl border border-[#7C3AED]/30 dark:border-[#36D1FF]/35 p-6">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-[#6D28D9] dark:text-[#36D1FF]">
+              <Wand2 className="h-4 w-4" />
+              <span>{t('COMING SOON · v3.6 NEXT MAJOR UPDATE', 'শীঘ্রই আসছে · v3.6 বড় আপডেট')}</span>
+            </div>
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#1A1033] dark:text-white">
+              {t(
+                'AI Theme Generator — Full Keyboard Customization Studio',
+                'AI থিম জেনারেটর — সম্পূর্ণ কিবোর্ড কাস্টমাইজেশন স্টুডিও'
+              )}
+            </h2>
+            <p className="max-w-3xl text-sm text-[#4A3D6B] dark:text-slate-300">
+              {t(
+                'Describe any theme in English, Bangla, or Banglish to generate custom palettes, 8 keycap styles, procedural animated canvas wallpapers (Aurora, Neon Grid, Sakura, Starfield, Matrix), follow-up AI edits, and multi-theme 2-column saving.',
+                'বাংলা, বাংলিশ বা ইংরেজিতে লিখেই তৈরি করুন নিজস্ব কালার প্যালেট, ৮টি কীক্যাপ স্টাইল, অ্যানিমেটেড ক্যানভাস ওয়ালপেপার (অরোরা, নিয়ন গ্রিড, সাকুরা, স্টারফিল্ড, ম্যাট্রিক্স) ও ২-কলাম থিম লাইব্রেরি।'
+              )}
+            </p>
+          </div>
+          <Link
+            to="/update#coming-soon"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#6D28D9] dark:bg-[#36D1FF] dark:text-slate-950 dark:hover:bg-[#62dcff] transition-colors whitespace-nowrap shrink-0"
+          >
+            <Sparkles className="h-4 w-4" />
+            {t('Preview Coming Soon', 'নতুন আপডেট প্রিভিউ')}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </section>
 
