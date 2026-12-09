@@ -1,7 +1,7 @@
 {
   "siteName": "EMO Keys Hub",
-  "feedRevision": 44,
-  "updatedAt": "2026-12-09T10:21:00Z",
+  "feedRevision": 45,
+  "updatedAt": "2026-12-09T20:56:00Z",
   "latestBanner": {
     "id": "emo_v35_virtual_phone_wallpapers",
     "category": "update",
@@ -53,6 +53,19 @@
       "titleBn": "লাইভ ভিডিও কিবোর্ড ওয়ালপেপার ও কাস্টম কী স্টাইলিং (৩৭টি লুপ)",
       "summary": "Added 4 new loops—Raiden Crimson Orbit, Celestial Moon Eyes, Golden Blindfold Reveal & Sunflower Golden Breeze—bringing /wallpapers.json to 37 HD muted video wallpapers.",
       "summaryBn": "রাইডেন ক্রিমসন অরবিট, সেলেস্টিয়াল মুন আইজ, গোল্ডেন ব্লাইন্ডফোল্ড রিভিল ও সানফ্লাওয়ার গোল্ডেন ব্রিজসহ মোট ৩৭টি HD লাইভ ওয়ালপেপার এখন /wallpapers.json-এ।"
+    },
+    {
+      "id": "feat_photo_wallpapers_gallery",
+      "revision": 45,
+      "category": "feature",
+      "versionTag": "HD PHOTO",
+      "isPinned": true,
+      "publishedAt": "2026-12-09",
+      "url": "/wallpapers?tab=photos",
+      "title": "13 HD Photo Keyboard Wallpapers Studio (/photo-wallpapers.json)",
+      "titleBn": "১৩টি HD ফটো কিবোর্ড ওয়ালপেপার স্টুডিও (/photo-wallpapers.json)",
+      "summary": "Added 11 new HD photos—including Sapphire Rose Katana, Cyan Blossom Ronin, Neon Hex Matrix & Ghost Spider Minimal—for 13 total backgrounds with live 118% keyboard framing, opacity & dim controls.",
+      "summaryBn": "Sapphire Rose Katana, Cyan Blossom Ronin, Neon Hex Matrix ও Ghost Spider Minimal সহ মোট ১৩টি HD ফটো ওয়ালপেপারে এখন ১১৮% অরিজিনাল কিবোর্ড ও ফ্রেমিং কন্ট্রোল টেস্ট করুন।"
     },
     {
       "id": "feat_live_video_wallpapers",

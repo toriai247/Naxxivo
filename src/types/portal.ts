@@ -100,3 +100,34 @@ export interface WallpapersManifest {
   categories: string[];
   wallpapers: WallpaperItem[];
 }
+
+export interface PhotoWallpaperItem {
+  id: string;
+  title: string;
+  titleBn: string;
+  category: 'dark_art' | 'anime' | 'scenic' | 'amoled' | 'minimal' | string;
+  imageUrl: string;
+  thumbnailUrl: string;
+  width: number;
+  height: number;
+  fileSizeKb: number;
+  accentColor: string;
+  secondaryColor: string;
+  keyTintColor: string;
+  keyTextColor: string;
+  recommendedKeyStyle: string;
+  recommendedKeyOpacity: number;
+  recommendedDimOpacity: number;
+  focusPosition?: 'top' | 'center' | 'bottom';
+  isNew?: boolean;
+}
+
+export interface PhotoWallpapersManifest {
+  schemaVersion: number;
+  updatedAt: string;
+  baseUrl: string;
+  uploadFolder?: string;
+  categories: string[];
+  photos: PhotoWallpaperItem[];
+}
+

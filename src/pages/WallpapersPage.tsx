@@ -8,7 +8,9 @@ import {
   Eye,
   EyeOff,
   Film,
+  FolderOpen,
   Globe,
+  Image as ImageIcon,
   Maximize2,
   Mic,
   RotateCcw,
@@ -18,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import {useEffect, useMemo, useRef, useState} from 'react';
+import {useSearchParams} from 'react-router-dom';
 import {KeyEffectsCanvas, type KeyTapPulse} from '../components/KeyEffectsCanvas';
 import {usePortal} from '../context/PortalContext';
 import {
@@ -29,11 +32,13 @@ import {
 import {convertPhonetic} from '../data/keyboardPhonetic';
 import {getSuggestions} from '../data/keyboardSuggestions';
 import {LIVE_KEY_PRESETS} from '../data/keyboardThemes';
-import type {WallpaperItem} from '../types/portal';
+import type {PhotoWallpaperItem, WallpaperItem} from '../types/portal';
 
 const CATEGORY_LABELS: Record<string, {en: string; bn: string}> = {
   all: {en: 'All', bn: 'সবগুলো'},
   anime: {en: 'Anime', bn: 'অ্যানিমে'},
+  dark_art: {en: 'Dark Art', bn: 'ডার্ক আর্ট'},
+  scenic: {en: 'Scenic', bn: 'দৃশ্যপট'},
   neon: {en: 'Neon', bn: 'নিয়ন'},
   amoled: {en: 'AMOLED', bn: 'অ্যামোলেড'},
   nature: {en: 'Nature', bn: 'প্রকৃতি'},
@@ -51,8 +56,78 @@ const KEY_STYLE_LABELS: Record<string, {en: string; bn: string}> = {
 };
 
 type PresetKey = keyof typeof LIVE_KEY_PRESETS;
+type FocusAlign = 'top' | 'center' | 'bottom';
 
-function defaultPresetForWallpaper(wp: WallpaperItem): PresetKey {
+export interface UnifiedWallpaperStageItem {
+  id: string;
+  kind: 'video' | 'photo';
+  title: string;
+  titleBn: string;
+  category: string;
+  mediaUrl: string;
+  thumbnailUrl: string;
+  fileSizeKb: number;
+  durationSec?: number;
+  width?: number;
+  height?: number;
+  accentColor: string;
+  secondaryColor: string;
+  keyTintColor: string;
+  keyTextColor: string;
+  recommendedKeyStyle: string;
+  recommendedKeyOpacity: number;
+  recommendedDimOpacity: number;
+  focusPosition?: FocusAlign;
+  isNew?: boolean;
+}
+
+function fromVideoItem(wp: WallpaperItem): UnifiedWallpaperStageItem {
+  return {
+    id: wp.id,
+    kind: 'video',
+    title: wp.title,
+    titleBn: wp.titleBn,
+    category: wp.category,
+    mediaUrl: wp.videoUrl,
+    thumbnailUrl: wp.thumbnailUrl,
+    fileSizeKb: wp.fileSizeKb,
+    durationSec: wp.durationSec,
+    accentColor: wp.accentColor,
+    secondaryColor: wp.secondaryColor,
+    keyTintColor: wp.keyTintColor,
+    keyTextColor: wp.keyTextColor,
+    recommendedKeyStyle: wp.recommendedKeyStyle,
+    recommendedKeyOpacity: wp.recommendedKeyOpacity,
+    recommendedDimOpacity: wp.recommendedDimOpacity,
+    isNew: wp.isNew,
+  };
+}
+
+function fromPhotoItem(p: PhotoWallpaperItem): UnifiedWallpaperStageItem {
+  return {
+    id: p.id,
+    kind: 'photo',
+    title: p.title,
+    titleBn: p.titleBn,
+    category: p.category,
+    mediaUrl: p.imageUrl,
+    thumbnailUrl: p.thumbnailUrl,
+    fileSizeKb: p.fileSizeKb,
+    width: p.width,
+    height: p.height,
+    accentColor: p.accentColor,
+    secondaryColor: p.secondaryColor,
+    keyTintColor: p.keyTintColor,
+    keyTextColor: p.keyTextColor,
+    recommendedKeyStyle: p.recommendedKeyStyle,
+    recommendedKeyOpacity: p.recommendedKeyOpacity,
+    recommendedDimOpacity: p.recommendedDimOpacity,
+    focusPosition: p.focusPosition ?? 'center',
+    isNew: p.isNew,
+  };
+}
+
+function defaultPresetForWallpaper(wp: {recommendedKeyStyle: string}): PresetKey {
   if (wp.recommendedKeyStyle === 'amoled_outline' || wp.recommendedKeyStyle === 'neon') {
     return 'neon';
   }
@@ -82,14 +157,17 @@ function formatDuration(sec: number): string {
   return `${mins}:${rem}`;
 }
 
-function formatSizeMb(kb: number): string {
+function formatSize(kb: number, kind: 'video' | 'photo'): string {
+  if (kind === 'photo' && kb < 1024) {
+    return `${kb} KB HD`;
+  }
   return `${(kb / 1024).toFixed(1)} MB HD`;
 }
 
 const LANG_ORDER: LanguageMode[] = ['english', 'avro', 'probhat'];
 
 interface LiveWallpaperKeyboardCardProps {
-  wallpaper: WallpaperItem;
+  wallpaper: UnifiedWallpaperStageItem;
   showKeyboard: boolean;
   compact?: boolean;
   pauseVideo?: boolean;
@@ -109,6 +187,9 @@ function LiveWallpaperKeyboardStage({
   const [langMode, setLangMode] = useState<LanguageMode>('english');
   const [panelMode, setPanelMode] = useState<PanelMode>('letters');
   const [presetKey, setPresetKey] = useState<PresetKey>(() => defaultPresetForWallpaper(wallpaper));
+  const [customKeyOpacity, setCustomKeyOpacity] = useState<number>(wallpaper.recommendedKeyOpacity);
+  const [customDimOpacity, setCustomDimOpacity] = useState<number>(wallpaper.recommendedDimOpacity);
+  const [focusAlign, setFocusAlign] = useState<FocusAlign>(wallpaper.focusPosition ?? 'center');
   const [committed, setCommitted] = useState('');
   const [buf, setBuf] = useState('');
   const [shiftOn, setShiftOn] = useState(true);
@@ -125,10 +206,13 @@ function LiveWallpaperKeyboardStage({
 
   useEffect(() => {
     setPresetKey(defaultPresetForWallpaper(wallpaper));
+    setCustomKeyOpacity(wallpaper.recommendedKeyOpacity);
+    setCustomDimOpacity(wallpaper.recommendedDimOpacity);
+    setFocusAlign(wallpaper.focusPosition ?? 'center');
   }, [wallpaper]);
 
   useEffect(() => {
-    if (!compact) {
+    if (!compact || wallpaper.kind !== 'video') {
       setIsVisible(true);
       return;
     }
@@ -146,9 +230,10 @@ function LiveWallpaperKeyboardStage({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [compact]);
+  }, [compact, wallpaper.kind]);
 
   useEffect(() => {
+    if (wallpaper.kind !== 'video') return;
     const video = videoRef.current;
     if (!video) return;
 
@@ -167,7 +252,7 @@ function LiveWallpaperKeyboardStage({
     syncPlayback();
     document.addEventListener('visibilitychange', syncPlayback);
     return () => document.removeEventListener('visibilitychange', syncPlayback);
-  }, [isVisible, pauseVideo, compact, wallpaper.videoUrl]);
+  }, [isVisible, pauseVideo, compact, wallpaper.mediaUrl, wallpaper.kind]);
 
   useEffect(() => {
     return () => {
@@ -295,17 +380,24 @@ function LiveWallpaperKeyboardStage({
   };
 
   const preset = LIVE_KEY_PRESETS[presetKey];
-  const baseOpacity =
-    presetKey === defaultPresetForWallpaper(wallpaper)
+  const baseOpacity = compact
+    ? presetKey === defaultPresetForWallpaper(wallpaper)
       ? Math.max(0.24, Math.min(wallpaper.recommendedKeyOpacity, 0.44))
-      : Math.min(preset.keyAlpha, 0.44);
+      : Math.min(preset.keyAlpha, 0.44)
+    : customKeyOpacity;
 
   const isNeon = presetKey === 'neon';
   const isClear = presetKey === 'transparent';
   const is3D = presetKey === 'threed';
 
-  const charBg = hexToRgba(wallpaper.keyTintColor, isClear ? 0.16 : baseOpacity);
-  const fnBg = hexToRgba(wallpaper.keyTintColor, isClear ? 0.24 : Math.min(baseOpacity + 0.12, 0.56));
+  const charBg = hexToRgba(wallpaper.keyTintColor, isClear ? Math.min(baseOpacity, 0.2) : baseOpacity);
+  const fnBg = hexToRgba(
+    wallpaper.keyTintColor,
+    isClear ? Math.min(baseOpacity + 0.08, 0.28) : Math.min(baseOpacity + 0.12, 0.62)
+  );
+  const dimAlpha = compact ? Math.min(wallpaper.recommendedDimOpacity, 0.22) : customDimOpacity;
+  const objectPosClass =
+    focusAlign === 'top' ? 'object-top' : focusAlign === 'bottom' ? 'object-bottom' : 'object-center';
   const borderColor = isNeon
     ? hexToRgba(wallpaper.accentColor, 0.85)
     : isClear
@@ -417,17 +509,26 @@ function LiveWallpaperKeyboardStage({
 
       {/* Full-bleed 118%-height Keyboard Aspect Container (crops left/right sides cleanly like phone) */}
       <div className="relative aspect-[10/9] w-full overflow-hidden bg-[#080612]">
-        <video
-          ref={videoRef}
-          src={wallpaper.videoUrl}
-          poster={wallpaper.thumbnailUrl}
-          autoPlay={!compact}
-          loop
-          muted
-          playsInline
-          preload={compact ? 'metadata' : 'auto'}
-          className="h-full w-full object-cover object-center"
-        />
+        {wallpaper.kind === 'video' ? (
+          <video
+            ref={videoRef}
+            src={wallpaper.mediaUrl}
+            poster={wallpaper.thumbnailUrl}
+            autoPlay={!compact}
+            loop
+            muted
+            playsInline
+            preload={compact ? 'metadata' : 'auto'}
+            className="h-full w-full object-cover object-center"
+          />
+        ) : (
+          <img
+            src={compact ? wallpaper.thumbnailUrl : wallpaper.mediaUrl}
+            alt={t(wallpaper.title, wallpaper.titleBn)}
+            loading={compact ? 'lazy' : 'eager'}
+            className={`h-full w-full object-cover ${objectPosClass}`}
+          />
+        )}
 
         {!showKeyboard && (
           <div className="absolute right-2.5 top-2.5 z-20 flex items-center gap-1.5">
@@ -460,7 +561,7 @@ function LiveWallpaperKeyboardStage({
               compact ? 'px-1.5 pt-1.5 pb-1.5' : 'px-2.5 pt-2.5 pb-2.5 sm:px-3 sm:pt-3 sm:pb-3'
             }`}
             style={{
-              backgroundColor: `rgba(6, 7, 16, ${Math.min(wallpaper.recommendedDimOpacity, 0.2)})`,
+              backgroundColor: `rgba(6, 7, 16, ${dimAlpha})`,
             }}
           >
             {hintToast && (
@@ -686,29 +787,86 @@ function LiveWallpaperKeyboardStage({
         )}
       </div>
 
-      {/* Expanded Preset Switcher Strip */}
+      {/* Expanded Preset + Photo Customizer Controls */}
       {!compact && showKeyboard && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#0C0B14] px-3.5 py-2">
-          <span className="text-[11px] font-semibold text-slate-300">
-            {t('Key Style Preset:', 'কী স্টাইল প্রিসেট:')}
-          </span>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(Object.keys(LIVE_KEY_PRESETS) as PresetKey[]).map((pk) => (
-              <button
-                key={pk}
-                type="button"
-                onClick={() => setPresetKey(pk)}
-                className="rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer"
-                style={{
-                  backgroundColor:
-                    presetKey === pk ? wallpaper.accentColor : 'rgba(255,255,255,0.08)',
-                  color: presetKey === pk ? '#090612' : '#E2E8F0',
-                }}
-              >
-                {t(LIVE_KEY_PRESETS[pk].label, LIVE_KEY_PRESETS[pk].labelBn)}
-              </button>
-            ))}
+        <div className="space-y-2.5 border-t border-white/10 bg-[#0C0B14] px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-slate-300">
+              {t('Key Style Preset:', 'কী স্টাইল প্রিসেট:')}
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(Object.keys(LIVE_KEY_PRESETS) as PresetKey[]).map((pk) => (
+                <button
+                  key={pk}
+                  type="button"
+                  onClick={() => setPresetKey(pk)}
+                  className="rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer"
+                  style={{
+                    backgroundColor:
+                      presetKey === pk ? wallpaper.accentColor : 'rgba(255,255,255,0.08)',
+                    color: presetKey === pk ? '#090612' : '#E2E8F0',
+                  }}
+                >
+                  {t(LIVE_KEY_PRESETS[pk].label, LIVE_KEY_PRESETS[pk].labelBn)}
+                </button>
+              ))}
+            </div>
           </div>
+
+          {wallpaper.kind === 'photo' && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1.5 border-t border-white/10 text-[11px] text-slate-300">
+              <div className="flex items-center justify-between gap-2">
+                <span>{t('Framing:', 'ফ্রেম:')}</span>
+                <div className="flex items-center gap-1">
+                  {(['top', 'center', 'bottom'] as FocusAlign[]).map((pos) => (
+                    <button
+                      key={pos}
+                      type="button"
+                      onClick={() => setFocusAlign(pos)}
+                      className="rounded px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer"
+                      style={{
+                        backgroundColor:
+                          focusAlign === pos ? wallpaper.accentColor : 'rgba(255,255,255,0.08)',
+                        color: focusAlign === pos ? '#090612' : '#E2E8F0',
+                      }}
+                    >
+                      {pos}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <label className="flex items-center justify-between gap-2">
+                <span className="shrink-0">
+                  {t('Key Opacity:', 'কী অপাসিটি:')}{' '}
+                  <strong className="font-mono-num">{Math.round(customKeyOpacity * 100)}%</strong>
+                </span>
+                <input
+                  type="range"
+                  min={15}
+                  max={70}
+                  value={Math.round(customKeyOpacity * 100)}
+                  onChange={(e) => setCustomKeyOpacity(Number(e.target.value) / 100)}
+                  className="w-24 accent-[#7C5CFF] cursor-pointer"
+                />
+              </label>
+
+              <label className="flex items-center justify-between gap-2">
+                <span className="shrink-0">
+                  {t('Photo Dim:', 'ডিম:')}{' '}
+                  <strong className="font-mono-num">{Math.round(customDimOpacity * 100)}%</strong>
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={50}
+                  value={Math.round(customDimOpacity * 100)}
+                  onChange={(e) => setCustomDimOpacity(Number(e.target.value) / 100)}
+                  className="w-24 accent-[#7C5CFF] cursor-pointer"
+                />
+              </label>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -716,27 +874,66 @@ function LiveWallpaperKeyboardStage({
 }
 
 export function WallpapersPage() {
-  const {t, wallpapersManifest, wallpapersLoading, wallpapersError} = usePortal();
+  const {
+    t,
+    wallpapersManifest,
+    wallpapersLoading,
+    wallpapersError,
+    photoWallpapersManifest,
+    photoWallpapersLoading,
+    photoWallpapersError,
+  } = usePortal();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab: 'video' | 'photo' = searchParams.get('tab') === 'photos' ? 'photo' : 'video';
+
   const [category, setCategory] = useState<string>('all');
   const [query, setQuery] = useState('');
   const [overlayMap, setOverlayMap] = useState<Record<string, boolean>>({});
   const [globalOverlay, setGlobalOverlay] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [expandedItem, setExpandedItem] = useState<WallpaperItem | null>(null);
+  const [expandedItem, setExpandedItem] = useState<UnifiedWallpaperStageItem | null>(null);
 
-  const categories = wallpapersManifest?.categories ?? ['all', 'anime', 'neon', 'amoled', 'nature', 'minimal'];
-  const wallpapers = wallpapersManifest?.wallpapers ?? [];
+  const switchTab = (next: 'video' | 'photo') => {
+    setCategory('all');
+    setQuery('');
+    if (next === 'photo') {
+      setSearchParams({tab: 'photos'});
+    } else {
+      setSearchParams({});
+    }
+  };
+
+  const videoItems = useMemo(
+    () => (wallpapersManifest?.wallpapers ?? []).map(fromVideoItem),
+    [wallpapersManifest]
+  );
+  const photoItems = useMemo(
+    () => (photoWallpapersManifest?.photos ?? []).map(fromPhotoItem),
+    [photoWallpapersManifest]
+  );
+
+  const currentItems = activeTab === 'photo' ? photoItems : videoItems;
+  const currentCategories =
+    activeTab === 'photo'
+      ? photoWallpapersManifest?.categories ?? ['all', 'dark_art', 'anime', 'scenic', 'amoled', 'minimal']
+      : wallpapersManifest?.categories ?? ['all', 'anime', 'neon', 'amoled', 'nature', 'minimal'];
+  const isLoading =
+    activeTab === 'photo'
+      ? photoWallpapersLoading && !photoWallpapersManifest
+      : wallpapersLoading && !wallpapersManifest;
+  const loadError = activeTab === 'photo' ? photoWallpapersError : wallpapersError;
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const manifestUrl = activeTab === 'photo' ? '/photo-wallpapers.json' : '/wallpapers.json';
 
-  const filtered = wallpapers.filter((wp) => {
-    const matchesCat = category === 'all' || wp.category === category;
+  const filtered = currentItems.filter((item) => {
+    const matchesCat = category === 'all' || item.category === category;
     const q = query.trim().toLowerCase();
     const matchesQuery =
       !q ||
-      wp.title.toLowerCase().includes(q) ||
-      wp.titleBn.toLowerCase().includes(q) ||
-      wp.category.toLowerCase().includes(q) ||
-      wp.recommendedKeyStyle.toLowerCase().includes(q);
+      item.title.toLowerCase().includes(q) ||
+      item.titleBn.toLowerCase().includes(q) ||
+      item.category.toLowerCase().includes(q) ||
+      item.recommendedKeyStyle.toLowerCase().includes(q);
     return matchesCat && matchesQuery;
   });
 
@@ -772,26 +969,42 @@ export function WallpapersPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
       <header className="flex flex-col gap-6 border-b border-purple-200/80 dark:border-purple-900/50 pb-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#6D28D9] dark:text-[#36D1FF]">
-            <Film className="h-4 w-4" />
+            {activeTab === 'photo' ? (
+              <ImageIcon className="h-4 w-4" />
+            ) : (
+              <Film className="h-4 w-4" />
+            )}
             <span>
-              {t(
-                `H.264 Looping MP4 · 118% Height Android Keyboard Preview · ${wallpapers.length} Wallpapers`,
-                `H.264 লুপিং MP4 · অরিজিনাল ১১৮% উচ্চতার কিবোর্ড প্রিভিউ · ${wallpapers.length}টি ওয়ালপেপার`
-              )}
+              {activeTab === 'photo'
+                ? t(
+                    `HD Photo Wallpapers · 118% Height Android Keyboard Preview · ${photoItems.length} Photos`,
+                    `HD ফটো ওয়ালপেপার · অরিজিনাল ১১৮% উচ্চতার কিবোর্ড প্রিভিউ · ${photoItems.length}টি ফটো`
+                  )
+                : t(
+                    `H.264 Looping MP4 · 118% Height Android Keyboard Preview · ${videoItems.length} Wallpapers`,
+                    `H.264 লুপিং MP4 · অরিজিনাল ১১৮% উচ্চতার কিবোর্ড প্রিভিউ · ${videoItems.length}টি ওয়ালপেপার`
+                  )}
             </span>
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#1A1033] dark:text-white [text-wrap:balance]">
-            {t('Live Keyboard Video Wallpapers', 'লাইভ কিবোর্ড ভিডিও ওয়ালপেপার')}
+            {activeTab === 'photo'
+              ? t('HD Photo Keyboard Wallpapers', 'HD ফটো কিবোর্ড ওয়ালপেপার')
+              : t('Live Keyboard Video Wallpapers', 'লাইভ কিবোর্ড ভিডিও ওয়ালপেপার')}
           </h1>
           <p className="max-w-2xl text-base text-[#4A3D6B] dark:text-slate-300">
-            {t(
-              'Tap directly on the full-height translucent Android keyboard over every HD video loop—complete with AI toolbar, 5-row number bar, Avro Phonetic, Probhat Bangla, and ?123 symbols.',
-              'যেকোনো ভিডিওর ওপর সরাসরি ১১৮% উচ্চতার ট্রান্সলুসেন্ট অরিজিনাল কিবোর্ডে AI টুলবার, নাম্বার রো, অভ্র ফনেটিক, প্রভাত বাংলা ও ?১২৩ চিহ্ন টেস্ট করুন।'
-            )}
+            {activeTab === 'photo'
+              ? t(
+                  'Test translucent 118%-height Android keys directly on high-contrast HD photo art—adjust key opacity, background dim, and framing live.',
+                  'হাই-কন্ট্রাস্ট HD ফটো ওয়ালপেপারের ওপর সরাসরি অরিজিনাল কিবোর্ডে টাইপ করুন এবং কী অপাসিটি, ডিম ও ফ্রেমিং লাইভ কাস্টমাইজ করুন।'
+                )
+              : t(
+                  'Tap directly on the full-height translucent Android keyboard over every HD video loop—complete with AI toolbar, 5-row number bar, Avro Phonetic, Probhat Bangla, and ?123 symbols.',
+                  'যেকোনো ভিডিওর ওপর সরাসরি ১১৮% উচ্চতার ট্রান্সলুসেন্ট অরিজিনাল কিবোর্ডে AI টুলবার, নাম্বার রো, অভ্র ফনেটিক, প্রভাত বাংলা ও ?১২৩ চিহ্ন টেস্ট করুন।'
+                )}
           </p>
         </div>
 
@@ -808,28 +1021,81 @@ export function WallpapersPage() {
           </button>
           <button
             type="button"
-            onClick={() => handleCopy('wallpapers-json', `${origin}/wallpapers.json`)}
+            onClick={() => handleCopy('manifest-json', `${origin}${manifestUrl}`)}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-purple-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#3B1E78] hover:border-[#7C3AED] dark:border-purple-800/70 dark:bg-[#17122B] dark:text-white dark:hover:border-[#36D1FF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            {copiedId === 'wallpapers-json' ? (
+            {copiedId === 'manifest-json' ? (
               <Check className="h-4 w-4 text-[#059669] dark:text-[#22E58A]" />
             ) : (
               <Copy className="h-4 w-4" />
             )}
-            {copiedId === 'wallpapers-json'
-              ? t('Copied /wallpapers.json', 'কপি হয়েছে')
-              : t('Copy /wallpapers.json URL', '/wallpapers.json লিংক কপি')}
+            {copiedId === 'manifest-json'
+              ? t(`Copied ${manifestUrl}`, 'কপি হয়েছে')
+              : t(`Copy ${manifestUrl}`, `${manifestUrl} লিংক কপি`)}
           </button>
         </div>
       </header>
 
+      {/* Studio Mode Switcher: Live Videos vs HD Photos */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div
+          className="inline-flex rounded-2xl border border-purple-200/80 dark:border-purple-800/70 bg-white/90 dark:bg-[#141026] p-1.5 gap-1.5"
+          role="tablist"
+          aria-label={t('Wallpaper format switcher', 'ওয়ালপেপার ধরন')}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'video'}
+            onClick={() => switchTab('video')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+              activeTab === 'video'
+                ? 'bg-[#7C3AED] text-white dark:bg-[#36D1FF] dark:text-slate-950'
+                : 'text-[#4A3D6B] hover:text-[#1A1033] dark:text-slate-300 dark:hover:text-white'
+            }`}
+          >
+            <Film className="h-4 w-4" />
+            <span>{t(`Live Video Wallpapers (${videoItems.length})`, `লাইভ ভিডিও (${videoItems.length})`)}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'photo'}
+            onClick={() => switchTab('photo')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+              activeTab === 'photo'
+                ? 'bg-[#7C3AED] text-white dark:bg-[#36D1FF] dark:text-slate-950'
+                : 'text-[#4A3D6B] hover:text-[#1A1033] dark:text-slate-300 dark:hover:text-white'
+            }`}
+          >
+            <ImageIcon className="h-4 w-4" />
+            <span>{t(`Photo Wallpapers (${photoItems.length})`, `ফটো ওয়ালপেপার (${photoItems.length})`)}</span>
+            <span className="rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">
+              {t('NEW', 'নতুন')}
+            </span>
+          </button>
+        </div>
+
+        {activeTab === 'photo' && (
+          <div className="inline-flex items-center gap-2 rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-white/85 dark:bg-[#141026] px-3.5 py-2 text-xs text-[#4A3D6B] dark:text-slate-300">
+            <FolderOpen className="h-4 w-4 text-[#7C3AED] dark:text-[#36D1FF] shrink-0" />
+            <span>
+              {t('Photo Folder:', 'ফটো ফোল্ডার:')}{' '}
+              <code className="font-mono-num font-bold text-[#1A1033] dark:text-white">
+                public/photo-wallpapers/
+              </code>
+            </span>
+          </div>
+        )}
+      </div>
+
       {/* Category Filters & Search */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Wallpaper categories">
-          {categories.map((cat) => {
+          {currentCategories.map((cat) => {
             const label = CATEGORY_LABELS[cat] ?? {en: cat, bn: cat};
             const count =
-              cat === 'all' ? wallpapers.length : wallpapers.filter((w) => w.category === cat).length;
+              cat === 'all' ? currentItems.length : currentItems.filter((w) => w.category === cat).length;
             const active = category === cat;
             return (
               <button
@@ -863,26 +1129,26 @@ export function WallpapersPage() {
       </div>
 
       {/* Wallpapers Grid */}
-      {wallpapersLoading && !wallpapersManifest ? (
+      {isLoading ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
+          {[1, 2, 3].map((i) => (
             <div
               key={i}
               className="h-96 animate-pulse rounded-2xl border border-purple-200 dark:border-purple-900/50 bg-white/70 dark:bg-[#141026]/60"
             />
           ))}
         </div>
-      ) : wallpapersError && wallpapers.length === 0 ? (
+      ) : loadError && currentItems.length === 0 ? (
         <div className="glass-panel rounded-2xl p-10 text-center">
           <p className="font-display text-lg font-bold text-[#1A1033] dark:text-white">
-            {t('Unable to load /wallpapers.json', '/wallpapers.json লোড করা যায়নি')}
+            {t(`Unable to load ${manifestUrl}`, `${manifestUrl} লোড করা যায়নি`)}
           </p>
-          <p className="mt-2 text-sm text-[#524670] dark:text-slate-400">{wallpapersError}</p>
+          <p className="mt-2 text-sm text-[#524670] dark:text-slate-400">{loadError}</p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="glass-panel rounded-2xl p-10 text-center">
           <p className="font-display text-lg font-bold text-[#1A1033] dark:text-white">
-            {t('No live wallpapers match your filter', 'কোনো ওয়ালপেপার পাওয়া যায়নি')}
+            {t('No wallpapers match your filter', 'কোনো ওয়ালপেপার পাওয়া যায়নি')}
           </p>
           <button
             type="button"
@@ -923,9 +1189,13 @@ export function WallpapersPage() {
                     <div className="flex flex-wrap items-center gap-2 text-xs text-[#524670] dark:text-slate-400">
                       <span className="font-semibold text-[#6D28D9] dark:text-[#36D1FF]">{t(catInfo.en, catInfo.bn)}</span>
                       <span aria-hidden="true">·</span>
-                      <span className="font-mono-num">{formatSizeMb(wp.fileSizeKb)}</span>
+                      <span className="font-mono-num">{formatSize(wp.fileSizeKb, wp.kind)}</span>
                       <span aria-hidden="true">·</span>
-                      <span className="font-mono-num">{formatDuration(wp.durationSec)}</span>
+                      {wp.kind === 'video' && wp.durationSec !== undefined ? (
+                        <span className="font-mono-num">{formatDuration(wp.durationSec)}</span>
+                      ) : wp.width && wp.height ? (
+                        <span className="font-mono-num">{wp.width}×{wp.height}</span>
+                      ) : null}
                       {wp.isNew && (
                         <>
                           <span aria-hidden="true">·</span>
@@ -984,7 +1254,7 @@ export function WallpapersPage() {
                       onClick={() =>
                         handleCopy(
                           `link-${wp.id}`,
-                          `${origin || wallpapersManifest?.baseUrl || 'https://www.naxxivo.online'}${wp.videoUrl}`
+                          `${origin || wallpapersManifest?.baseUrl || 'https://www.naxxivo.online'}${wp.mediaUrl}`
                         )
                       }
                       className="ml-auto inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-purple-200 bg-white px-3 py-2 text-xs font-medium text-[#3B1E78] hover:border-[#7C3AED] dark:border-purple-800/70 dark:bg-[#17122B] dark:text-slate-200 dark:hover:border-[#36D1FF] whitespace-nowrap shrink-0 cursor-pointer"
@@ -998,12 +1268,12 @@ export function WallpapersPage() {
                     </button>
 
                     <a
-                      href={wp.videoUrl}
-                      download={`${wp.id}.mp4`}
+                      href={wp.mediaUrl}
+                      download={wp.kind === 'video' ? `${wp.id}.mp4` : `${wp.id}.jpg`}
                       className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#EFEAFF] px-3 py-2 text-xs font-semibold text-[#4C1D95] hover:bg-[#7C3AED] hover:text-white dark:bg-[#1E1736] dark:text-white dark:hover:bg-[#36D1FF] dark:hover:text-slate-950 transition-colors whitespace-nowrap shrink-0"
                     >
                       <Download className="h-3.5 w-3.5" />
-                      {t('Save MP4', 'MP4')}
+                      {wp.kind === 'video' ? t('Save MP4', 'MP4') : t('Save JPG', 'JPG')}
                     </a>
                   </div>
                 </div>
@@ -1039,7 +1309,12 @@ export function WallpapersPage() {
                   {t(expandedItem.title, expandedItem.titleBn)}
                 </h2>
                 <p className="mt-0.5 font-mono-num text-xs text-[#524670] dark:text-slate-400">
-                  {formatSizeMb(expandedItem.fileSizeKb)} · {formatDuration(expandedItem.durationSec)} ·{' '}
+                  {formatSize(expandedItem.fileSizeKb, expandedItem.kind)} ·{' '}
+                  {expandedItem.kind === 'video' && expandedItem.durationSec !== undefined
+                    ? `${formatDuration(expandedItem.durationSec)} · `
+                    : expandedItem.width && expandedItem.height
+                      ? `${expandedItem.width}×${expandedItem.height} · `
+                      : ''}
                   {expandedItem.accentColor} / {expandedItem.secondaryColor} ·{' '}
                   {expandedItem.recommendedKeyStyle}
                 </p>
@@ -1064,7 +1339,7 @@ export function WallpapersPage() {
                   onClick={() =>
                     handleCopy(
                       `modal-${expandedItem.id}`,
-                      `${origin || wallpapersManifest?.baseUrl || 'https://www.naxxivo.online'}${expandedItem.videoUrl}`
+                      `${origin || wallpapersManifest?.baseUrl || 'https://www.naxxivo.online'}${expandedItem.mediaUrl}`
                     )
                   }
                   className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-purple-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#3B1E78] hover:border-[#7C3AED] dark:border-purple-800/70 dark:bg-[#17122B] dark:text-white dark:hover:border-[#7C5CFF] whitespace-nowrap cursor-pointer"
@@ -1079,12 +1354,14 @@ export function WallpapersPage() {
                     : t('Copy Direct Link', 'ডাইরেক্ট লিংক কপি')}
                 </button>
                 <a
-                  href={expandedItem.videoUrl}
-                  download={`${expandedItem.id}.mp4`}
+                  href={expandedItem.mediaUrl}
+                  download={expandedItem.kind === 'video' ? `${expandedItem.id}.mp4` : `${expandedItem.id}.jpg`}
                   className="ml-auto inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#7C3AED] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#6D28D9] dark:bg-[#36D1FF] dark:text-slate-950 dark:hover:bg-[#62dcff] whitespace-nowrap"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  {t('Download MP4', 'MP4 ডাউনলোড')}
+                  {expandedItem.kind === 'video'
+                    ? t('Download MP4', 'MP4 ডাউনলোড')
+                    : t('Download Photo', 'ফটো ডাউনলোড')}
                 </a>
               </div>
             </div>

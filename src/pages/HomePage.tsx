@@ -193,6 +193,9 @@ export function HomePage() {
                   <Link to="/wallpapers" className="hover:text-[#6D28D9] dark:hover:text-[#36D1FF] transition-colors">
                     {t('Live Video Wallpapers →', 'লাইভ ভিডিও ওয়ালপেপার →')}
                   </Link>
+                  <Link to="/wallpapers?tab=photos" className="hover:text-[#6D28D9] dark:hover:text-[#36D1FF] transition-colors">
+                    {t('Photo Wallpapers →', 'ফটো ওয়ালপেপার →')}
+                  </Link>
                   <Link to="/stickers" className="hover:text-[#6D28D9] dark:hover:text-[#36D1FF] transition-colors">
                     {t('Anime Sticker Studio →', 'স্টিকার স্টুডিও →')}
                   </Link>

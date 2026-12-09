@@ -1,5 +1,11 @@
 import React, {createContext, useCallback, useContext, useEffect, useState} from 'react';
-import type {FeedData, Lang, StickersManifest, WallpapersManifest} from '../types/portal';
+import type {
+  FeedData,
+  Lang,
+  PhotoWallpapersManifest,
+  StickersManifest,
+  WallpapersManifest,
+} from '../types/portal';
 
 interface EndpointCheck {
   ok: boolean;
@@ -30,6 +36,10 @@ interface PortalContextValue {
   wallpapersLoading: boolean;
   wallpapersError: string | null;
   wallpapersStatus: EndpointCheck | null;
+  photoWallpapersManifest: PhotoWallpapersManifest | null;
+  photoWallpapersLoading: boolean;
+  photoWallpapersError: string | null;
+  photoWallpapersStatus: EndpointCheck | null;
   activeThemeId: string;
   setActiveThemeId: (id: string) => void;
   refreshFeeds: () => Promise<void>;
@@ -42,6 +52,7 @@ const UI_THEME_KEY = 'emo_keys_ui_theme_v1';
 const FEED_CACHE_KEY = 'emo_keys_feed_cache_v37';
 const STICKERS_CACHE_KEY = 'emo_keys_stickers_cache_v2';
 const WALLPAPERS_CACHE_KEY = 'emo_keys_wallpapers_cache_v1';
+const PHOTO_WALLPAPERS_CACHE_KEY = 'emo_keys_photo_wallpapers_cache_v1';
 
 export function PortalProvider({children}: {children: React.ReactNode}) {
   const [lang, setLangState] = useState<Lang>(() => {
@@ -74,6 +85,12 @@ export function PortalProvider({children}: {children: React.ReactNode}) {
   const [wallpapersLoading, setWallpapersLoading] = useState(true);
   const [wallpapersError, setWallpapersError] = useState<string | null>(null);
   const [wallpapersStatus, setWallpapersStatus] = useState<EndpointCheck | null>(null);
+
+  const [photoWallpapersManifest, setPhotoWallpapersManifest] =
+    useState<PhotoWallpapersManifest | null>(null);
+  const [photoWallpapersLoading, setPhotoWallpapersLoading] = useState(true);
+  const [photoWallpapersError, setPhotoWallpapersError] = useState<string | null>(null);
+  const [photoWallpapersStatus, setPhotoWallpapersStatus] = useState<EndpointCheck | null>(null);
 
   const [activeThemeId, setActiveThemeId] = useState('emo_purple');
 
@@ -129,6 +146,7 @@ export function PortalProvider({children}: {children: React.ReactNode}) {
     setFeedLoading(true);
     setStickersLoading(true);
     setWallpapersLoading(true);
+    setPhotoWallpapersLoading(true);
 
     const fetchFeed = async () => {
       const start = performance.now();
@@ -262,7 +280,53 @@ export function PortalProvider({children}: {children: React.ReactNode}) {
       }
     };
 
-    await Promise.all([fetchFeed(), fetchStickers(), fetchWallpapers()]);
+    const fetchPhotoWallpapers = async () => {
+      const start = performance.now();
+      try {
+        const res = await fetch('/photo-wallpapers.json', {cache: 'no-cache'});
+        const latencyMs = Math.round(performance.now() - start);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as PhotoWallpapersManifest;
+        setPhotoWallpapersManifest(data);
+        setPhotoWallpapersError(null);
+        setPhotoWallpapersStatus({
+          ok: true,
+          status: res.status,
+          latencyMs,
+          checkedAt: new Date().toLocaleTimeString(),
+        });
+        try {
+          localStorage.setItem(PHOTO_WALLPAPERS_CACHE_KEY, JSON.stringify(data));
+        } catch {
+          // Ignore quota errors
+        }
+      } catch (err) {
+        const latencyMs = Math.round(performance.now() - start);
+        setPhotoWallpapersStatus({
+          ok: false,
+          status: 0,
+          latencyMs,
+          checkedAt: new Date().toLocaleTimeString(),
+        });
+        try {
+          const cached = localStorage.getItem(PHOTO_WALLPAPERS_CACHE_KEY);
+          if (cached) {
+            setPhotoWallpapersManifest(JSON.parse(cached) as PhotoWallpapersManifest);
+            setPhotoWallpapersError('Offline cache active');
+            return;
+          }
+        } catch {
+          // Ignore
+        }
+        setPhotoWallpapersError(
+          err instanceof Error ? err.message : 'Failed to load /photo-wallpapers.json'
+        );
+      } finally {
+        setPhotoWallpapersLoading(false);
+      }
+    };
+
+    await Promise.all([fetchFeed(), fetchStickers(), fetchWallpapers(), fetchPhotoWallpapers()]);
   }, []);
 
   useEffect(() => {
@@ -295,6 +359,10 @@ export function PortalProvider({children}: {children: React.ReactNode}) {
         wallpapersLoading,
         wallpapersError,
         wallpapersStatus,
+        photoWallpapersManifest,
+        photoWallpapersLoading,
+        photoWallpapersError,
+        photoWallpapersStatus,
         activeThemeId,
         setActiveThemeId,
         refreshFeeds,

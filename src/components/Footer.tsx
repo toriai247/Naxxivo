@@ -12,10 +12,14 @@ export function Footer() {
     stickersStatus,
     wallpapersManifest,
     wallpapersStatus,
+    photoWallpapersManifest,
+    photoWallpapersStatus,
     refreshFeeds,
   } = usePortal();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [inspectTarget, setInspectTarget] = useState<'feed' | 'stickers' | 'wallpapers' | null>(null);
+  const [inspectTarget, setInspectTarget] = useState<
+    'feed' | 'stickers' | 'wallpapers' | 'photoWallpapers' | null
+  >(null);
 
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
@@ -35,8 +39,8 @@ export function Footer() {
             <div>
               <h2 className="font-display text-base font-bold text-[#1A1033] dark:text-white">
                 {t(
-                  'Live App Sync Endpoints (/feed.json, /stickers.json & /wallpapers.json)',
-                  'লাইভ অ্যাপ সিঙ্ক এন্ডপয়েন্ট (/feed.json, /stickers.json ও /wallpapers.json)'
+                  'Live App Sync Endpoints (/feed.json, /stickers.json, /wallpapers.json & /photo-wallpapers.json)',
+                  'লাইভ অ্যাপ সিঙ্ক এন্ডপয়েন্ট (/feed.json, /stickers.json, /wallpapers.json ও /photo-wallpapers.json)'
                 )}
               </h2>
               <p className="mt-1 text-xs text-[#524670] dark:text-slate-400">
@@ -56,7 +60,7 @@ export function Footer() {
             </button>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             {/* /feed.json */}
             <div className="rounded-lg border border-purple-200/80 bg-[#F9F6FF] p-4 dark:border-purple-900/50 dark:bg-[#0D0A1B]">
               <div className="flex items-center justify-between gap-2">
@@ -201,6 +205,55 @@ export function Footer() {
                 </a>
               </div>
             </div>
+
+            {/* /photo-wallpapers.json */}
+            <div className="rounded-lg border border-purple-200/80 bg-[#F9F6FF] p-4 dark:border-purple-900/50 dark:bg-[#0D0A1B]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono-num text-xs font-semibold text-[#C026D3] dark:text-[#F472B6]">/photo-wallpapers.json</span>
+                <span
+                  className={`font-mono-num text-xs font-semibold ${
+                    photoWallpapersStatus?.ok ? 'text-[#059669] dark:text-[#22E58A]' : 'text-amber-600 dark:text-amber-400'
+                  }`}
+                >
+                  {photoWallpapersStatus?.ok
+                    ? `HTTP ${photoWallpapersStatus.status} · ${photoWallpapersStatus.latencyMs}ms · v${photoWallpapersManifest?.schemaVersion ?? 1}`
+                    : t('Checking...', 'যাচাই হচ্ছে...')}
+                </span>
+              </div>
+              <p className="mt-1.5 text-xs text-[#524670] dark:text-slate-400">
+                {t(
+                  `${photoWallpapersManifest?.photos.length ?? 0} HD photos · Folder: public/photo-wallpapers/`,
+                  `${photoWallpapersManifest?.photos.length ?? 0}টি HD ফটো · ফোল্ডার: public/photo-wallpapers/`
+                )}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleCopy('photoWallpapers', `${origin}/photo-wallpapers.json`)}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-purple-200 bg-white px-2.5 py-1.5 text-xs font-medium text-[#3B1E78] hover:border-[#7C3AED] dark:border-purple-800/70 dark:bg-[#17122B] dark:text-slate-200 dark:hover:border-slate-500 cursor-pointer"
+                >
+                  {copiedKey === 'photoWallpapers' ? <Check className="h-3.5 w-3.5 text-[#059669] dark:text-[#22E58A]" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedKey === 'photoWallpapers' ? t('Copied', 'কপি হয়েছে') : t('Copy URL', 'URL কপি')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setInspectTarget(inspectTarget === 'photoWallpapers' ? null : 'photoWallpapers')
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-md border border-purple-200 bg-white px-2.5 py-1.5 text-xs font-medium text-[#3B1E78] hover:border-[#7C3AED] dark:border-purple-800/70 dark:bg-[#17122B] dark:text-slate-200 dark:hover:border-[#F472B6]/60 cursor-pointer"
+                >
+                  {inspectTarget === 'photoWallpapers' ? t('Hide JSON', 'লুকান') : t('Inspect JSON', 'JSON দেখুন')}
+                </button>
+                <a
+                  href="/photo-wallpapers.json"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#6D28D9] dark:text-[#36D1FF] hover:underline"
+                >
+                  {t('Open raw', 'ওপেন')} <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            </div>
           </div>
 
           {inspectTarget && (
@@ -210,7 +263,9 @@ export function Footer() {
                   ? feed
                   : inspectTarget === 'stickers'
                     ? stickersManifest
-                    : wallpapersManifest,
+                    : inspectTarget === 'wallpapers'
+                      ? wallpapersManifest
+                      : photoWallpapersManifest,
                 null,
                 2
               )}
